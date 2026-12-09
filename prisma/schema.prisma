@@ -1,0 +1,100 @@
+// Schema database modul Manajemen Lowongan
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  MERCHANT
+  SUPER_ADMIN
+}
+
+enum StatusLowongan {
+  PENDING_APPROVAL
+  AKTIF
+  DITOLAK
+  KADALUARSA
+}
+
+enum StatusApproval {
+  NEED_APPROVAL
+  DISETUJUI
+  DITOLAK
+  KADALUARSA
+}
+
+// User dummy: hanya untuk demo, tanpa password (modul login di luar scope)
+model User {
+  id              Int      @id @default(autoincrement())
+  nama            String
+  email           String   @unique
+  role            Role
+  nama_perusahaan String? // hanya untuk Merchant
+
+  lowongan  Lowongan[]
+  keputusan ApprovalLowongan[]
+
+  @@map("users")
+}
+
+// Entity service: Lowongan
+model Lowongan {
+  id                 Int            @id @default(autoincrement())
+  merchant_id        Int
+  nama_perusahaan    String // disalin dari akun Merchant saat Submit (companyName)
+  nama_lowongan      String
+  jumlah_lowongan    Int?
+  industri_lowongan  String?
+  batas_waktu        DateTime       @db.Date
+  gaji_minimum       Int?
+  gaji_maksimum      Int?
+  jenis_pekerjaan    String
+  sistem_kerja       String
+  lokasi             String?
+  deskripsi_lowongan String
+  status             StatusLowongan @default(PENDING_APPROVAL)
+  created_at         DateTime       @default(now())
+  updated_at         DateTime       @updatedAt
+
+  merchant  User               @relation(fields: [merchant_id], references: [id])
+  approvals ApprovalLowongan[]
+
+  @@index([merchant_id])
+  @@index([status, batas_waktu])
+  @@map("lowongan")
+}
+
+// Entity service: ApprovalLowongan (Lowongan 1 - 1..* ApprovalLowongan)
+// Setiap pengajuan ulang setelah Edit membuat baris approval baru.
+model ApprovalLowongan {
+  id               Int            @id @default(autoincrement())
+  lowongan_id      Int
+  status           StatusApproval @default(NEED_APPROVAL)
+  admin_id         Int?
+  alasan_penolakan String?
+  created_at       DateTime       @default(now())
+  diputuskan_at    DateTime?
+
+  lowongan Lowongan @relation(fields: [lowongan_id], references: [id], onDelete: Cascade)
+  admin    User?    @relation(fields: [admin_id], references: [id])
+
+  @@index([status])
+  @@index([lowongan_id])
+  @@map("approval_lowongan")
+}
+
+// Utility service: Notification (log setiap pesan yang dikirim)
+model Notifikasi {
+  id         Int      @id @default(autoincrement())
+  email      String
+  judul      String
+  isi        String
+  created_at DateTime @default(now())
+
+  @@index([email])
+  @@map("notifikasi")
+}

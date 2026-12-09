@@ -1,0 +1,77 @@
+@base = http://localhost:3000
+
+### Daftar user dummy
+GET {{base}}/portal/users
+
+### [Merchant 1] Add Lowongan
+POST {{base}}/portal/merchant/lowongan
+x-user-id: 1
+Content-Type: application/json
+
+{
+  "nama_lowongan": "QA Engineer",
+  "jumlah_lowongan": 1,
+  "industri_lowongan": "Teknologi Informasi",
+  "batas_waktu": "2027-03-31",
+  "gaji_minimum": 6000000,
+  "gaji_maksimum": 9000000,
+  "jenis_pekerjaan": "Full Time",
+  "sistem_kerja": "WFO",
+  "lokasi": "Surabaya",
+  "deskripsi_lowongan": "Menguji aplikasi web."
+}
+
+### [Merchant 1] Add Lowongan tanpa field wajib (400)
+POST {{base}}/portal/merchant/lowongan
+x-user-id: 1
+Content-Type: application/json
+
+{ "nama_lowongan": "" }
+
+### [Merchant 1] Daftar Lowongan
+GET {{base}}/portal/merchant/lowongan
+x-user-id: 1
+
+### [Merchant 2] Edit Lowongan (perbarui deadline, diajukan ulang)
+PUT {{base}}/portal/merchant/lowongan/2
+x-user-id: 2
+Content-Type: application/json
+
+{ "batas_waktu": "2027-04-30" }
+
+### [Merchant 1] Delete Lowongan
+DELETE {{base}}/portal/merchant/lowongan/1
+x-user-id: 1
+
+### [Merchant 2] Notifikasi
+GET {{base}}/portal/merchant/notifikasi
+x-user-id: 2
+
+### [Super Admin] Daftar Approval (Need Approval + Kadaluarsa)
+GET {{base}}/portal/admin/approval-lowongan
+x-user-id: 3
+
+### [Super Admin] Lihat Detail
+GET {{base}}/portal/admin/approval-lowongan/1
+x-user-id: 3
+
+### [Super Admin] Approve
+POST {{base}}/portal/admin/approval-lowongan/1/approve
+x-user-id: 3
+
+### [Super Admin] Reject
+POST {{base}}/portal/admin/approval-lowongan/1/reject
+x-user-id: 3
+Content-Type: application/json
+
+{ "alasanPenolakan": "Deskripsi pekerjaan kurang jelas" }
+
+### [Super Admin] Jalankan cek Kadaluarsa sekarang
+POST {{base}}/portal/admin/jobs/expire
+x-user-id: 3
+
+### [Publik] View Lowongan Aktif
+GET {{base}}/portal/lowongan
+
+### [Service] Verify Deadline
+GET {{base}}/api/v1/lowongan-verifications?batasWaktu=2026-01-01
