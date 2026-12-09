@@ -54,6 +54,20 @@ Perintah lain: `npm run db:reset` (hapus semua tabel, migrate ulang, lalu seed),
 
 Seed berisi 2 lowongan: "Backend Developer" (deadline 30 hari lagi, siap di-approve) dan "UI/UX Designer" (deadline sudah lewat, untuk mencoba job Kadaluarsa).
 
+### 3. Jalankan frontend React
+
+Buka terminal kedua (backend tetap berjalan di terminal pertama):
+
+```bash
+cd frontend
+npm install
+npm run dev                 # http://localhost:5173
+```
+
+Dari folder induk bisa juga: `npm run web:install` sekali, lalu `npm run web`.
+
+Buka http://localhost:5173, pilih user dummy (Merchant atau Super Admin), lalu coba alurnya. Frontend memanggil backend lewat proxy Vite (`/portal` diteruskan ke `http://localhost:3000`), jadi backend tidak perlu CORS. Detail ada di [`frontend/README.md`](frontend/README.md).
+
 Contoh request ada di `requests.http` (bisa dijalankan dengan ekstensi REST Client di VS Code, atau disalin ke Postman).
 
 ## User dummy
@@ -82,6 +96,7 @@ src/
   jobs/                          Scheduler harian Kadaluarsa (node-cron)
   middleware/                    Auth dummy dan error handler
 prisma/                          schema.prisma, migrations, dan seed.js
+frontend/                        Aplikasi React (Vite) untuk Merchant dan Super Admin
 database/                        schema.sql dan seed.sql untuk import manual
 ```
 
@@ -140,4 +155,5 @@ Sesuai Langkah 14, task service tidak diekspos sebagai endpoint sendiri. Fronten
 
 - Pilihan nilai `jenis_pekerjaan` dan `sistem_kerja` masih teks bebas; bisa dijadikan enum sesuai pilihan di Figma.
 - Komposisi lewat HTTP belum transaksional; bila satu langkah gagal, data bisa setengah tersimpan.
-- Belum ada test otomatis dan frontend.
+- Belum ada test otomatis.
+- Status "sudah dibaca" notifikasi baru disimpan di browser (localStorage), belum di database.
