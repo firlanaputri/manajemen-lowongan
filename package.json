@@ -12,7 +12,9 @@
     "db:seed": "prisma db seed",
     "db:reset": "prisma migrate reset --force",
     "db:studio": "prisma studio",
-    "expire": "node src/jobs/run-expire-once.js"
+    "expire": "node src/jobs/run-expire-once.js",
+    "web:install": "npm --prefix frontend install",
+    "web": "npm --prefix frontend run dev"
   },
   "prisma": {
     "seed": "node prisma/seed.js"
