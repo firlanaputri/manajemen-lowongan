@@ -10,7 +10,7 @@ import Alert from '../../components/Alert.jsx';
 import JobDetail from '../../components/JobDetail.jsx';
 import Modal, { ModalSummary } from '../../components/Modal.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
-import { BuildingIcon, CheckIcon, TrashIcon, XIcon } from '../../components/Icons.jsx';
+import { CheckIcon, TrashIcon, XIcon } from '../../components/Icons.jsx';
 
 export default function AdminDetailPage() {
   const { id } = useParams();
@@ -48,7 +48,11 @@ export default function AdminDetailPage() {
     setBusy(true);
     try {
       await api.admin.approve(id);
-      backWith({ tone: 'success', title: 'Lowongan berhasil di-approve', text: `${l.nama_lowongan} sekarang tayang di job portal. ${l.nama_perusahaan} sudah menerima notifikasi.` });
+      backWith({
+        tone: 'success',
+        title: 'Lowongan berhasil di-approve',
+        text: `${l.nama_lowongan} kini berstatus Aktif dan tayang di job portal. Notifikasi dikirim ke ${l.nama_perusahaan}.`,
+      });
     } catch (err) {
       setDialog(null);
       setBusy(false);
@@ -73,7 +77,11 @@ export default function AdminDetailPage() {
     setBusy(true);
     try {
       await api.admin.reject(id, alasan.trim());
-      backWith({ tone: 'success', title: 'Lowongan ditolak', text: `Alasan penolakan untuk ${l.nama_lowongan} sudah dikirim ke ${l.nama_perusahaan}.` });
+      backWith({
+        tone: 'success',
+        title: 'Lowongan ditolak',
+        text: `Status ${l.nama_lowongan} kini Ditolak. Notifikasi beserta alasan penolakan dikirim ke ${l.nama_perusahaan}.`,
+      });
     } catch (err) {
       setBusy(false);
       if (err.status === 400) {
@@ -90,7 +98,11 @@ export default function AdminDetailPage() {
     setBusy(true);
     try {
       await api.admin.removeLowongan(l.id);
-      backWith({ tone: 'success', title: 'Lowongan berhasil dihapus', text: `${l.nama_lowongan} dari ${l.nama_perusahaan} sudah dihapus.` });
+      backWith({
+        tone: 'success',
+        title: 'Lowongan berhasil dihapus',
+        text: `${l.nama_lowongan} dihapus dari sistem. Notifikasi dikirim ke ${l.nama_perusahaan}.`,
+      });
     } catch (err) {
       setDialog(null);
       setBusy(false);
@@ -118,9 +130,9 @@ export default function AdminDetailPage() {
   let statusInfo = null;
   if (!notice && status === 'KADALUARSA') {
     statusInfo = (
-      <Alert tone="warning" title="Lowongan kadaluarsa">
-        Batas waktu {formatDate(l.batas_waktu)} sudah lewat sebelum diputuskan. Approve tidak tersedia; Merchant perlu
-        memperbarui batas waktu lewat Edit Lowongan.
+      <Alert tone="error" title="Lowongan sudah kadaluarsa dan tidak dapat di-approve">
+        Batas waktu {formatDate(l.batas_waktu)} sudah lewat. Notifikasi dikirim ke {l.nama_perusahaan} untuk memperbarui
+        batas waktu lewat Edit Lowongan.
       </Alert>
     );
   } else if (status === 'DISETUJUI') {
@@ -146,18 +158,6 @@ export default function AdminDetailPage() {
         crumbs={crumbs}
         title="Detail Lowongan"
         subtitle="Periksa isi lowongan sebelum memberi keputusan. Data hanya dapat diubah oleh Merchant."
-        meta={
-          <>
-            <span className="meta-item">
-              <BuildingIcon size={16} />
-              Diajukan oleh <strong>{l.nama_perusahaan}</strong>
-            </span>
-            <span className="meta-sep" aria-hidden="true" />
-            <span className="meta-item">
-              Status <StatusBadge status={status} />
-            </span>
-          </>
-        }
         actions={
           <button type="button" className="btn btn--danger-text" onClick={() => setDialog('delete')}>
             <TrashIcon size={18} />
@@ -175,6 +175,7 @@ export default function AdminDetailPage() {
 
       <JobDetail
         lowongan={l}
+        status={status}
         flagLate={status === 'NEED_APPROVAL' || status === 'KADALUARSA'}
         footer={
           canDecide ? (
@@ -289,7 +290,7 @@ export default function AdminDetailPage() {
         actions={
           <>
             <button type="button" className="btn btn--ghost" onClick={close} disabled={busy}>
-              Batal
+              Kembali
             </button>
             <button type="button" className="btn btn--danger" onClick={remove} disabled={busy}>
               <TrashIcon size={18} />
@@ -298,14 +299,18 @@ export default function AdminDetailPage() {
           </>
         }
       >
-        <p>Lowongan beserta seluruh riwayat approval-nya akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.</p>
+        <p>
+          Lowongan akan dihapus dari sistem dan tidak bisa ditinjau lagi. {l.nama_perusahaan} akan menerima notifikasi
+          penghapusan.
+        </p>
         <ModalSummary
           items={[
             ['Nama Lowongan', l.nama_lowongan],
             ['Diajukan oleh', l.nama_perusahaan],
-            ['Batas Waktu', formatDate(l.batas_waktu)],
+            ['Status saat ini', <StatusBadge key="s" status={status} />],
           ]}
         />
+        <p className="modal__warn">Tindakan ini tidak dapat dibatalkan.</p>
       </Modal>
     </>
   );

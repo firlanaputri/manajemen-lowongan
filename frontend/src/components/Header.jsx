@@ -1,11 +1,9 @@
 import { Link, NavLink } from 'react-router';
-import { useSession } from '../lib/session.jsx';
 import { BriefcaseIcon } from './Icons.jsx';
 import NotificationBell from './NotificationBell.jsx';
 import UserSwitcher from './UserSwitcher.jsx';
 
-export default function Header() {
-  const { user } = useSession();
+export default function Header({ user }) {
   const isAdmin = user.role === 'SUPER_ADMIN';
   const nav = isAdmin
     ? [{ to: '/admin', label: 'Approval Lowongan' }]
@@ -32,7 +30,7 @@ export default function Header() {
         </nav>
         <div className="header__right">
           {!isAdmin && <NotificationBell key={user.id} user={user} />}
-          <UserSwitcher />
+          <UserSwitcher user={user} />
         </div>
       </div>
     </header>

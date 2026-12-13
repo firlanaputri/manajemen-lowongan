@@ -1,11 +1,13 @@
 @base = http://localhost:3000
 
-### Daftar user dummy
-GET {{base}}/portal/users
+### [Merchant] User aktif (Merchant pertama di database)
+GET {{base}}/portal/merchant/me
 
-### [Merchant 1] Add Lowongan
+### [Super Admin] User aktif
+GET {{base}}/portal/admin/me
+
+### [Merchant] Add Lowongan
 POST {{base}}/portal/merchant/lowongan
-x-user-id: 1
 Content-Type: application/json
 
 {
@@ -21,54 +23,44 @@ Content-Type: application/json
   "deskripsi_lowongan": "Menguji aplikasi web."
 }
 
-### [Merchant 1] Add Lowongan tanpa field wajib (400)
+### [Merchant] Add Lowongan tanpa field wajib (400)
 POST {{base}}/portal/merchant/lowongan
-x-user-id: 1
 Content-Type: application/json
 
 { "nama_lowongan": "" }
 
-### [Merchant 1] Daftar Lowongan
+### [Merchant] Daftar Lowongan
 GET {{base}}/portal/merchant/lowongan
-x-user-id: 1
 
-### [Merchant 2] Edit Lowongan (perbarui deadline, diajukan ulang)
-PUT {{base}}/portal/merchant/lowongan/2
-x-user-id: 2
+### [Merchant] Edit Lowongan (perbarui deadline, diajukan ulang)
+PUT {{base}}/portal/merchant/lowongan/1
 Content-Type: application/json
 
 { "batas_waktu": "2027-04-30" }
 
-### [Merchant 1] Delete Lowongan
+### [Merchant] Delete Lowongan
 DELETE {{base}}/portal/merchant/lowongan/1
-x-user-id: 1
 
-### [Merchant 2] Notifikasi
+### [Merchant] Notifikasi
 GET {{base}}/portal/merchant/notifikasi
-x-user-id: 2
 
 ### [Super Admin] Daftar Approval (Need Approval + Kadaluarsa)
 GET {{base}}/portal/admin/approval-lowongan
-x-user-id: 3
 
 ### [Super Admin] Lihat Detail
 GET {{base}}/portal/admin/approval-lowongan/1
-x-user-id: 3
 
 ### [Super Admin] Approve
 POST {{base}}/portal/admin/approval-lowongan/1/approve
-x-user-id: 3
 
 ### [Super Admin] Reject
 POST {{base}}/portal/admin/approval-lowongan/1/reject
-x-user-id: 3
 Content-Type: application/json
 
 { "alasanPenolakan": "Deskripsi pekerjaan kurang jelas" }
 
 ### [Super Admin] Jalankan cek Kadaluarsa sekarang
 POST {{base}}/portal/admin/jobs/expire
-x-user-id: 3
 
 ### [Publik] View Lowongan Aktif
 GET {{base}}/portal/lowongan

@@ -8,6 +8,7 @@
 //   DELETE /lowongan/:lowonganId                                                   Delete
 import { Router } from 'express';
 import { prisma } from '../../../lib/prisma.js';
+import { selectPerusahaan } from '../../../lib/users.js';
 import { badRequest, notFound } from '../../../lib/errors.js';
 import { STATUS_LOWONGAN, normalizeStatus, parseStatusList } from '../../../lib/status.js';
 
@@ -51,7 +52,10 @@ lowonganRouter.get('/', async (req, res) => {
 lowonganRouter.get('/:lowonganId', async (req, res) => {
   const lowongan = await prisma.lowongan.findUnique({
     where: { id: parseId(req.params.lowonganId) },
-    include: { approvals: { orderBy: { created_at: 'desc' } } },
+    include: {
+      approvals: { orderBy: { created_at: 'desc' } },
+      merchant: { select: selectPerusahaan },
+    },
   });
   if (!lowongan) throw notFound('Lowongan');
   res.json(lowongan);

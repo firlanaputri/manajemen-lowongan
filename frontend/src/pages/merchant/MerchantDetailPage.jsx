@@ -5,7 +5,7 @@ import { formatDate, formatDateTime, isPastDeadline } from '../../lib/format.js'
 import PageHeading from '../../components/PageHeading.jsx';
 import Alert from '../../components/Alert.jsx';
 import JobDetail from '../../components/JobDetail.jsx';
-import Modal, { ModalSummary } from '../../components/Modal.jsx';
+import HapusLowonganModal, { pesanDihapus } from '../../components/HapusLowonganModal.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
 import { PencilIcon, TrashIcon } from '../../components/Icons.jsx';
 
@@ -17,7 +17,12 @@ function StatusNotice({ lowongan }) {
       const ditolak = lowongan.approvals?.find((a) => a.status === 'DITOLAK');
       return (
         <Alert tone="error" title="Lowongan ditolak oleh Super Admin">
-          {ditolak?.diputuskan_at && <span className="block">Diputuskan {formatDate(ditolak.diputuskan_at)}. Notifikasi beserta alasan sudah dikirim ke email Anda.</span>}
+          {ditolak?.diputuskan_at && (
+            <span className="block">
+              Diputuskan {formatDate(ditolak.diputuskan_at)}. Notifikasi beserta alasan sudah dikirim ke email{' '}
+              {lowongan.nama_perusahaan}.
+            </span>
+          )}
           <span className="block">
             <strong>Alasan penolakan:</strong> {ditolak?.alasan_penolakan ?? '-'}
           </span>
@@ -36,13 +41,6 @@ function StatusNotice({ lowongan }) {
         <Alert tone="info" title="Menunggu persetujuan Super Admin">
           Diajukan {formatDateTime(last?.created_at ?? lowongan.updated_at)}. Lowongan tayang di job portal setelah
           disetujui.
-        </Alert>
-      );
-    case 'AKTIF':
-      return (
-        <Alert tone="success" title="Lowongan sedang tayang">
-          Lowongan bisa dilihat Job Seeker sampai {formatDate(lowongan.batas_waktu)}. Mengubah lowongan akan
-          mengajukannya ulang untuk approval.
         </Alert>
       );
     default:
@@ -109,7 +107,7 @@ export default function MerchantDetailPage() {
     try {
       await api.merchant.remove(id);
       navigate('/merchant', {
-        state: { flash: { tone: 'success', title: 'Lowongan berhasil dihapus', text: `${lowongan.nama_lowongan} sudah dihapus dari daftar.` } },
+        state: { flash: pesanDihapus(lowongan) },
       });
     } catch (err) {
       setDeleteError(err.message);
@@ -137,7 +135,7 @@ export default function MerchantDetailPage() {
     DITOLAK: 'Lowongan ini tidak tayang. Perbaiki sesuai alasan penolakan lalu ajukan ulang.',
     KADALUARSA: 'Lowongan ini tidak tayang karena batas waktu sudah lewat.',
     PENDING_APPROVAL: 'Lowongan sedang ditinjau Super Admin.',
-    AKTIF: 'Lowongan sedang tayang di job portal.',
+    AKTIF: 'Data lowongan seperti yang tayang di job portal.',
   }[lowongan.status];
 
   return (
@@ -176,33 +174,14 @@ export default function MerchantDetailPage() {
       />
       <ApprovalHistory approvals={lowongan.approvals} />
 
-      <Modal
-        open={confirmDelete}
-        tone="danger"
-        icon={<TrashIcon size={24} />}
-        title={`Hapus lowongan ${lowongan.nama_lowongan}?`}
-        onClose={() => !deleting && setConfirmDelete(false)}
-        actions={
-          <>
-            <button type="button" className="btn btn--ghost" onClick={() => setConfirmDelete(false)} disabled={deleting}>
-              Batal
-            </button>
-            <button type="button" className="btn btn--danger" onClick={doDelete} disabled={deleting}>
-              <TrashIcon size={18} />
-              {deleting ? 'Menghapus…' : 'Ya, Hapus'}
-            </button>
-          </>
-        }
-      >
-        <p>Lowongan dan riwayat approval-nya akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.</p>
-        <ModalSummary
-          items={[
-            ['Nama Lowongan', lowongan.nama_lowongan],
-            ['Batas Waktu', formatDate(lowongan.batas_waktu)],
-            ['Status', <StatusBadge key="s" status={lowongan.status} />],
-          ]}
+      {confirmDelete && (
+        <HapusLowonganModal
+          lowongan={lowongan}
+          busy={deleting}
+          onConfirm={doDelete}
+          onClose={() => setConfirmDelete(false)}
         />
-      </Modal>
+      )}
     </>
   );
 }

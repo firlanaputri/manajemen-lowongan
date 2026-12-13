@@ -22,17 +22,9 @@ BACKEND_URL=http://localhost:4000 npm run dev
 
 Build produksi: `npm run build` lalu `npm run preview` (http://localhost:4173, proxy yang sama).
 
-## Login dummy
+## User aktif
 
-Halaman awal menampilkan user dari `GET /portal/users`. Pilih salah satu:
-
-| id | Peran | Halaman |
-|----|-------|---------|
-| 1 | Merchant (PT Maju Jaya) | `/merchant` |
-| 2 | Merchant (CV Sinar Teknologi) | `/merchant` |
-| 3 | Super Admin | `/admin` |
-
-Id user disimpan di `localStorage` dan dikirim sebagai header `x-user-id`. Ganti user kapan saja lewat menu di pojok kanan atas.
+Tidak ada halaman login maupun session. `/` langsung diarahkan ke `/merchant`. Setiap portal mengambil user aktif dari database lewat `GET /portal/merchant/me` atau `GET /portal/admin/me` (backend memakai user pertama dengan peran tersebut). Pindah portal lewat tautan di pojok kanan atas.
 
 ## Halaman dan alur
 
@@ -64,13 +56,11 @@ src/
   main.jsx, App.jsx        Router dan layout per peran
   styles.css               Token warna dan semua style
   lib/
-    api.js                 Klien /portal (header x-user-id, error per field)
-    session.jsx            User dummy aktif
+    api.js                 Klien /portal (error per field)
     format.js              Format tanggal, rupiah, label status
     flash.js               Pesan berhasil/gagal antar halaman
   components/              Header, NotificationBell, UserSwitcher, JobTable, JobForm, JobDetail, Modal, Alert, StatusBadge
   pages/
-    LoginPage.jsx
     merchant/              MerchantListPage, MerchantDetailPage, LowonganFormPage
     admin/                 AdminListPage, AdminDetailPage
 ```

@@ -1,9 +1,8 @@
 // Portal: lapisan API yang dipakai frontend (Merchant, Super Admin, Job Seeker).
-// Di sini session (user dummy) dibaca, lalu diteruskan ke task service Publikasi Lowongan
-// atau langsung ke entity service untuk operasi baca.
+// User aktif langsung diambil dari database (tanpa autentikasi), lalu diteruskan ke
+// task service Publikasi Lowongan atau langsung ke entity service untuk operasi baca.
 import { Router } from 'express';
-import { dummyAuth, requireRole } from '../middleware/auth.js';
-import { listUsers } from '../lib/users.js';
+import { currentUser } from '../middleware/current-user.js';
 import { notFound } from '../lib/errors.js';
 import { publikasiLowongan } from '../services/task/publikasi-lowongan/publikasi-lowongan.service.js';
 import { lowonganClient } from '../services/entity/lowongan/client.js';
@@ -14,10 +13,6 @@ import { runExpire } from '../jobs/expire.job.js';
 export const portalRouter = Router();
 
 // ---------- Umum ----------
-// Daftar user dummy, untuk memilih nilai header x-user-id
-portalRouter.get('/users', async (_req, res) => res.json(await listUsers()));
-portalRouter.get('/me', dummyAuth, (req, res) => res.json(req.user));
-
 // View Lowongan (Job Seeker): hanya lowongan Aktif
 portalRouter.get('/lowongan', async (_req, res) => {
   res.json(await lowonganClient.getList({ status: 'aktif' }));
@@ -31,7 +26,8 @@ portalRouter.get('/lowongan/:id', async (req, res) => {
 
 // ---------- Merchant ----------
 const merchant = Router();
-merchant.use(dummyAuth, requireRole('MERCHANT'));
+merchant.use(currentUser('MERCHANT'));
+merchant.get('/me', (req, res) => res.json(req.user));
 
 // Daftar Lowongan milik Merchant (termasuk yang Kadaluarsa)
 merchant.get('/lowongan', async (req, res) => {
@@ -60,7 +56,8 @@ merchant.get('/notifikasi', async (req, res) => {
 
 // ---------- Super Admin ----------
 const admin = Router();
-admin.use(dummyAuth, requireRole('SUPER_ADMIN'));
+admin.use(currentUser('SUPER_ADMIN'));
+admin.get('/me', (req, res) => res.json(req.user));
 
 // Daftar Approval Lowongan (default: Need Approval dan Kadaluarsa)
 admin.get('/approval-lowongan', async (req, res) => {

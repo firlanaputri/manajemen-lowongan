@@ -17,6 +17,10 @@ CREATE TABLE "users" (
     "email" TEXT NOT NULL,
     "role" "Role" NOT NULL,
     "nama_perusahaan" TEXT,
+    "industri_perusahaan" TEXT,
+    "email_perusahaan" TEXT,
+    "telp_perusahaan" TEXT,
+    "alamat_perusahaan" TEXT,
 
     CONSTRAINT "users_pkey" PRIMARY KEY ("id")
 );
@@ -60,6 +64,7 @@ CREATE TABLE "approval_lowongan" (
 CREATE TABLE "notifikasi" (
     "id" SERIAL NOT NULL,
     "email" TEXT NOT NULL,
+    "lowongan_id" INTEGER,
     "judul" TEXT NOT NULL,
     "isi" TEXT NOT NULL,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,

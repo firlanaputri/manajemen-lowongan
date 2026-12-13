@@ -29,11 +29,16 @@ enum StatusApproval {
 
 // User dummy: hanya untuk demo, tanpa password (modul login di luar scope)
 model User {
-  id              Int      @id @default(autoincrement())
-  nama            String
-  email           String   @unique
-  role            Role
-  nama_perusahaan String? // hanya untuk Merchant
+  id                  Int     @id @default(autoincrement())
+  nama                String
+  email               String  @unique
+  role                Role
+  // Data perusahaan, hanya untuk Merchant
+  nama_perusahaan     String?
+  industri_perusahaan String? // Jenis Industri
+  email_perusahaan    String? // Company Email
+  telp_perusahaan     String? // Company Telp
+  alamat_perusahaan   String? // Company Address
 
   lowongan  Lowongan[]
   keputusan ApprovalLowongan[]
@@ -90,10 +95,13 @@ model ApprovalLowongan {
 // Utility service: Notification (log setiap pesan yang dikirim)
 model Notifikasi {
   id         Int      @id @default(autoincrement())
-  email      String
-  judul      String
-  isi        String
-  created_at DateTime @default(now())
+  email       String
+  // Lowongan yang dibahas. Sengaja tanpa relasi/foreign key: notifikasi tetap
+  // ada walau lowongannya sudah dihapus (frontend menampilkan "tidak tersedia").
+  lowongan_id Int?
+  judul       String
+  isi         String
+  created_at  DateTime @default(now())
 
   @@index([email])
   @@map("notifikasi")

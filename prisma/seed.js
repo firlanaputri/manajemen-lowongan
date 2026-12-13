@@ -17,10 +17,28 @@ async function main() {
   );
 
   const merchantA = await prisma.user.create({
-    data: { nama: 'Budi (HR)', email: 'hr@majujaya.co.id', role: 'MERCHANT', nama_perusahaan: 'PT Maju Jaya' },
+    data: {
+      nama: 'Budi (HR)',
+      email: 'hr@majujaya.co.id',
+      role: 'MERCHANT',
+      nama_perusahaan: 'PT Maju Jaya',
+      industri_perusahaan: 'Teknologi Informasi',
+      email_perusahaan: 'info@majujaya.co.id',
+      telp_perusahaan: '021-5551234',
+      alamat_perusahaan: 'Jl. Jend. Sudirman No. 45, Jakarta Selatan',
+    },
   });
   const merchantB = await prisma.user.create({
-    data: { nama: 'Sari (HR)', email: 'hr@sinarteknologi.id', role: 'MERCHANT', nama_perusahaan: 'CV Sinar Teknologi' },
+    data: {
+      nama: 'Sari (HR)',
+      email: 'hr@sinarteknologi.id',
+      role: 'MERCHANT',
+      nama_perusahaan: 'CV Sinar Teknologi',
+      industri_perusahaan: 'Manufaktur',
+      email_perusahaan: 'kontak@sinarteknologi.id',
+      telp_perusahaan: '031-7778899',
+      alamat_perusahaan: 'Jl. Raya Darmo No. 12, Surabaya',
+    },
   });
   await prisma.user.create({
     data: { nama: 'Super Admin', email: 'admin@jobvacancy.local', role: 'SUPER_ADMIN' },

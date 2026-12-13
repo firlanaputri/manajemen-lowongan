@@ -11,11 +11,12 @@ export function formatDate(value) {
   return `${d}-${m}-${y}`;
 }
 
-export function formatDateTime(value) {
+// sep: pemisah tanggal dan jam, notifikasi memakai ' · ' sesuai desain
+export function formatDateTime(value, sep = ' ') {
   if (!value) return '-';
   const d = new Date(value);
   const pad = (n) => String(n).padStart(2, '0');
-  return `${pad(d.getDate())}-${pad(d.getMonth() + 1)}-${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return `${pad(d.getDate())}-${pad(d.getMonth() + 1)}-${d.getFullYear()}${sep}${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 // Tanggal hari ini (zona waktu browser), YYYY-MM-DD
