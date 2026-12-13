@@ -1,5 +1,7 @@
 /* Token warna dan tipografi mengikuti desain canvas (Plus Jakarta Sans, navy + biru) */
 :root {
+  --header-h: 72px;
+  --sidebar-w: 256px;
   --navy: #0b1f4b;
   --navy-muted: #b8c4e0;
   --primary: #2457e6;
@@ -58,7 +60,7 @@ button { font-family: inherit; }
 
 /* ---------- Header ---------- */
 .header { background: var(--navy); color: #fff; position: sticky; top: 0; z-index: 30; }
-.header__inner { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; min-height: 72px; padding-top: 12px; padding-bottom: 12px; }
+.header__inner { display: flex; align-items: center; gap: 16px; height: var(--header-h); padding: 0 24px; }
 .brand { display: flex; align-items: center; gap: 12px; color: #fff; text-decoration: none; }
 .brand:hover { color: #fff; }
 .brand__logo { width: 38px; height: 38px; border-radius: 10px; background: var(--primary); display: flex; align-items: center; justify-content: center; color: #fff; flex: none; }
@@ -67,10 +69,6 @@ button { font-family: inherit; }
 .brand__sub { font-size: 12px; font-weight: 500; color: var(--navy-muted); }
 .brand--dark { color: var(--text); }
 .brand--dark .brand__sub { color: var(--muted); }
-.header__nav { display: flex; gap: 4px; flex: 1; }
-.header__link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px; font-size: 14px; font-weight: 600; text-decoration: none; color: #c9d3ea; }
-.header__link:hover { color: #fff; background: rgba(255,255,255,.08); }
-.header__link.active { color: #fff; background: rgba(255,255,255,.14); }
 .header__right { display: flex; align-items: center; gap: 12px; margin-left: auto; }
 .header__icon-btn { position: relative; width: 44px; height: 44px; border-radius: 10px; border: 1px solid rgba(255,255,255,.18); background: transparent; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .header__icon-btn:hover { background: rgba(255,255,255,.08); }
@@ -189,6 +187,8 @@ button { font-family: inherit; }
 .table { min-width: 920px; }
 .table--merchant .table__head, .table--merchant .table__row { grid-template-columns: 72px minmax(0, 1fr) 170px 190px 160px; }
 .table--admin .table__head, .table--admin .table__row { grid-template-columns: 72px minmax(0, 1fr) 180px 160px 170px 150px; }
+.table.table--lowongan-admin { min-width: 1080px; }
+.table--lowongan-admin .table__head, .table--lowongan-admin .table__row { grid-template-columns: 72px minmax(0, 1fr) 180px 150px 180px 160px; }
 .table__head, .table__row { display: grid; align-items: center; gap: 16px; padding: 0 24px; }
 .table__head { height: 48px; background: var(--surface-alt); border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
 .table__row { padding-top: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line-soft); }
@@ -209,7 +209,21 @@ button { font-family: inherit; }
 .detail__section { padding: 24px 32px; display: flex; flex-direction: column; gap: 16px; }
 .detail__section + .detail__section { border-top: 1px solid var(--line-soft); }
 .detail__section h2 { font-size: 16px; font-weight: 800; }
-.detail__desc { max-width: 820px; font-size: 15px; line-height: 1.65; color: var(--text-2); white-space: pre-line; }
+/* Deskripsi lowongan bergaya LinkedIn: paragraf, judul bagian, daftar poin */
+.rich-desc { max-width: 820px; font-size: 15px; line-height: 1.65; color: var(--text-2); }
+.rich-desc > * + * { margin-top: 12px; }
+.rich-desc p { margin: 0; white-space: pre-line; }
+.rich-desc h3 { margin: 20px 0 0; font-size: 15px; font-weight: 700; color: var(--text); }
+.rich-desc h3:first-child { margin-top: 0; }
+.rich-desc h3 + p, .rich-desc h3 + ul { margin-top: 6px; }
+.rich-desc ul { margin-bottom: 0; padding-left: 22px; list-style: disc; }
+.rich-desc li + li { margin-top: 4px; }
+.rich-desc li::marker { color: var(--muted); }
+.rich-desc__empty { margin: 0; color: var(--muted); }
+.desc-label-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+.desc-tools { display: inline-flex; gap: 16px; font-size: 13px; }
+.desc-preview { margin-top: 8px; padding: 16px 20px; border: 1px dashed var(--line); border-radius: var(--radius); background: var(--surface-alt); }
+.desc-preview__label { display: block; margin-bottom: 10px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .dl-grid { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px 24px; }
 .dl-item { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .dl-item--wide { grid-column: span 2; }
@@ -235,6 +249,7 @@ button { font-family: inherit; }
 .form-card__head p { font-size: 13px; color: var(--muted); }
 .form-grid { padding: 24px 32px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px 24px; }
 .form-card__desc { padding: 20px 32px 28px; }
+.form-grid--company { grid-template-columns: minmax(0, 560px); padding-bottom: 4px; }
 .field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .field__label { font-size: 14px; font-weight: 600; color: #1e293b; }
 .req { margin-left: 2px; color: var(--danger-strong); font-weight: 800; cursor: help; }
@@ -274,13 +289,37 @@ select.input { appearance: none; padding-right: 44px; background-image: url("dat
 .empty-card { padding: 32px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; color: var(--text-3); }
 .empty-card h1 { font-size: 22px; color: var(--text); }
 
+/* ---------- Layout + Sidebar ---------- */
+.layout { flex: 1; display: flex; align-items: stretch; }
+.layout__content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sidebar { flex: none; width: var(--sidebar-w); position: sticky; top: var(--header-h); align-self: flex-start; height: calc(100vh - var(--header-h)); overflow-y: auto; background: var(--surface); border-right: 1px solid var(--line); padding: 20px 14px; }
+.sidebar__top { display: flex; align-items: center; justify-content: space-between; padding: 0 0 8px; }
+.sidebar__label { padding: 4px 14px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.sidebar__close { display: none; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--text-3); align-items: center; justify-content: center; cursor: pointer; }
+.sidebar__close:hover { background: var(--line-soft); }
+.sidebar__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.sidebar__link { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--text-3); text-decoration: none; }
+.sidebar__link:hover { background: var(--line-soft); color: var(--text); }
+.sidebar__link.active { background: var(--primary-soft); color: var(--primary); }
+.sidebar__link:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.sidebar-backdrop { display: none; }
+.header__menu-btn { display: none; }
+
+@media (max-width: 960px) {
+  .header__menu-btn { display: flex; flex: none; }
+  .sidebar { position: fixed; top: 0; left: 0; bottom: 0; z-index: 60; width: min(300px, 85vw); height: 100vh; transform: translateX(-100%); visibility: hidden; transition: transform .2s ease, visibility .2s; }
+  .sidebar.is-open { transform: none; visibility: visible; box-shadow: var(--shadow-pop); }
+  .sidebar__close { display: flex; }
+  .sidebar-backdrop { display: block; position: fixed; inset: 0; z-index: 55; background: rgba(15,23,42,.45); animation: fade .15s ease-out; }
+}
+
 @media (max-width: 720px) {
   .container { padding-left: 16px; padding-right: 16px; }
+  .header__inner { padding: 0 12px; gap: 10px; }
   .main { padding-top: 24px; }
   .page-heading h1 { font-size: 24px; }
   .switcher__who { display: none; }
   .brand__sub { display: none; }
-  .header__nav { order: 3; flex-basis: 100%; }
   .dl-item--wide { grid-column: auto; }
   .detail__section, .card__footer, .history { padding-left: 20px; padding-right: 20px; }
   .form-card__head, .form-grid, .form-card__desc { padding-left: 20px; padding-right: 20px; }

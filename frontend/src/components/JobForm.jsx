@@ -4,6 +4,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { formatThousands, toIsoDate, todayIso } from '../lib/format.js';
 import { AlertIcon } from './Icons.jsx';
+import Deskripsi from './Deskripsi.jsx';
+import { TEMPLATE_DESKRIPSI } from '../lib/deskripsi.js';
 
 const OPTIONS = {
   industri_lowongan: [
@@ -91,7 +93,10 @@ function Label({ htmlFor, children, required }) {
   );
 }
 
-export default function JobForm({ values, onChange, errors = {}, footer, idPrefix = 'f' }) {
+// perusahaan (khusus Super Admin): { options, value, onChange, disabled, loading }
+// menampilkan field "Nama Perusahaan" untuk memilih Merchant pemilik lowongan.
+export default function JobForm({ values, onChange, errors = {}, footer, idPrefix = 'f', perusahaan }) {
+  const [pratinjau, setPratinjau] = useState(false);
   const set = (k) => (e) => onChange({ ...values, [k]: e.target.value });
   const setDigits = (k) => (e) => onChange({ ...values, [k]: e.target.value.replace(/\D/g, '').slice(0, 12) });
 
@@ -148,6 +153,34 @@ export default function JobForm({ values, onChange, errors = {}, footer, idPrefi
           Kolom bertanda <span className="req">*)</span> wajib diisi
         </p>
       </div>
+      {perusahaan && (
+        <div className="form-grid form-grid--company">
+          <div className="field">
+            <Label htmlFor={`${idPrefix}-merchant_id`} required={!perusahaan.disabled}>
+              Nama Perusahaan
+            </Label>
+            <select
+              {...fieldProps('merchant_id')}
+              value={perusahaan.value}
+              onChange={(e) => perusahaan.onChange(e.target.value)}
+              disabled={perusahaan.disabled || perusahaan.loading}
+            >
+              <option value="">{perusahaan.loading ? 'Memuat perusahaan…' : 'Pilih perusahaan'}</option>
+              {perusahaan.options.map((m) => (
+                <option key={m.id} value={String(m.id)}>
+                  {m.nama_perusahaan}
+                </option>
+              ))}
+            </select>
+            <FieldError id={`${idPrefix}-merchant_id-err`} message={errors.merchant_id} />
+            <span className="field__hint">
+              {perusahaan.disabled
+                ? 'Perusahaan pemilik tidak dapat diubah setelah lowongan dibuat.'
+                : 'Lowongan dibuat atas nama Merchant ini. Detail perusahaannya tampil di Approval Lowongan.'}
+            </span>
+          </div>
+        </div>
+      )}
       <div className="form-grid">
         <div className="field">
           <Label htmlFor={`${idPrefix}-nama_lowongan`} required>
@@ -176,19 +209,50 @@ export default function JobForm({ values, onChange, errors = {}, footer, idPrefi
         {select('lokasi', 'Lokasi', false, 'Pilih lokasi')}
       </div>
       <div className="form-card__desc field">
-        <Label htmlFor={`${idPrefix}-deskripsi_lowongan`} required>
-          Deskripsi Lowongan
-        </Label>
+        <div className="desc-label-row">
+          <Label htmlFor={`${idPrefix}-deskripsi_lowongan`} required>
+            Deskripsi Lowongan
+          </Label>
+          <span className="desc-tools">
+            {!values.deskripsi_lowongan.trim() && (
+              <button
+                type="button"
+                className="link-btn"
+                onClick={() => onChange({ ...values, deskripsi_lowongan: TEMPLATE_DESKRIPSI })}
+              >
+                Gunakan template
+              </button>
+            )}
+            <button
+              type="button"
+              className="link-btn"
+              onClick={() => setPratinjau((v) => !v)}
+              aria-expanded={pratinjau}
+              aria-controls={`${idPrefix}-deskripsi-pratinjau`}
+            >
+              {pratinjau ? 'Tutup pratinjau' : 'Lihat pratinjau'}
+            </button>
+          </span>
+        </div>
         <textarea
           {...fieldProps('deskripsi_lowongan')}
           className={`input textarea${errors.deskripsi_lowongan ? ' input--error' : ''}`}
-          placeholder="Tuliskan tanggung jawab, kualifikasi, dan benefit untuk kandidat"
+          placeholder={'Contoh:\nKami mencari Backend Developer untuk tim pembayaran.\n\nTanggung Jawab:\n- Membangun dan memelihara API\n\nKualifikasi:\n- Minimal 2 tahun pengalaman Node.js\n\nBenefit:\n- BPJS dan bonus tahunan'}
           value={values.deskripsi_lowongan}
           onChange={set('deskripsi_lowongan')}
-          rows={6}
+          rows={10}
         />
         <FieldError id={`${idPrefix}-deskripsi_lowongan-err`} message={errors.deskripsi_lowongan} />
-        <span className="field__hint">Jelaskan tanggung jawab, kualifikasi, dan benefit kandidat.</span>
+        <span className="field__hint">
+          Tulis judul bagian diakhiri titik dua (mis. <strong>Kualifikasi:</strong>), lalu tiap poin di baris baru
+          diawali tanda <strong>-</strong>. Pisahkan paragraf dengan baris kosong.
+        </span>
+        {pratinjau && (
+          <div className="desc-preview" id={`${idPrefix}-deskripsi-pratinjau`} aria-live="polite">
+            <span className="desc-preview__label">Pratinjau tampilan</span>
+            <Deskripsi text={values.deskripsi_lowongan} />
+          </div>
+        )}
       </div>
       {footer && <div className="card__footer">{footer}</div>}
     </section>

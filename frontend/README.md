@@ -59,10 +59,12 @@ src/
     api.js                 Klien /portal (error per field)
     format.js              Format tanggal, rupiah, label status
     flash.js               Pesan berhasil/gagal antar halaman
-  components/              Header, NotificationBell, UserSwitcher, JobTable, JobForm, JobDetail, Modal, Alert, StatusBadge
+    scope.jsx              Pengaturan per peran untuk halaman lowongan (API, alamat, label)
+  components/              Header, Sidebar, NotificationBell, UserSwitcher, JobTable, JobForm, JobDetail, Modal, Alert, StatusBadge
   pages/
-    merchant/              MerchantListPage, MerchantDetailPage, LowonganFormPage
-    admin/                 AdminListPage, AdminDetailPage
+    lowongan/              LowonganListPage, LowonganDetailPage, LowonganFormPage
+                           (dipakai "Lowongan Saya" Merchant dan "Manajemen Lowongan" Super Admin)
+    admin/                 AdminListPage, AdminDetailPage (Approval Lowongan)
 ```
 
 ## Catatan

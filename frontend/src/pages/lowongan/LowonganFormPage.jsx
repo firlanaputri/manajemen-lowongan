@@ -2,9 +2,12 @@
 // Alur: isi form -> validasi -> konfirmasi -> kirim -> kembali ke daftar dengan pesan.
 // Edit selalu mengajukan ulang lowongan untuk approval (status Pending Approval).
 // Teks dan banner mengikuti desain M2-M6 (tambah), E1-E7 (edit, kadaluarsa), R3-R5 (ditolak).
+// Dipakai Merchant dan Super Admin; Super Admin punya field tambahan "Nama Perusahaan"
+// untuk memilih Merchant pemilik lowongan.
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { api } from '../../lib/api.js';
+import { useScope } from '../../lib/scope.jsx';
 import { formatDate, isPastDeadline } from '../../lib/format.js';
 import PageHeading from '../../components/PageHeading.jsx';
 import Alert from '../../components/Alert.jsx';
@@ -23,6 +26,8 @@ export default function LowonganFormPage({ mode }) {
   const isEdit = mode === 'edit';
   const { id } = useParams();
   const navigate = useNavigate();
+  const scope = useScope();
+  const { isAdmin } = scope;
 
   const [original, setOriginal] = useState(null);
   const [loadError, setLoadError] = useState(null);
@@ -32,23 +37,42 @@ export default function LowonganFormPage({ mode }) {
   const [confirmSave, setConfirmSave] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [saving, setSaving] = useState(false);
+  // Khusus Super Admin: Merchant pemilik lowongan
+  const [merchantId, setMerchantId] = useState('');
+  const [merchants, setMerchants] = useState(null);
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    api.admin
+      .merchants()
+      .then(setMerchants)
+      .catch((err) => {
+        setMerchants([]);
+        setBanner({ tone: 'error', title: 'Gagal memuat daftar perusahaan', text: err.message });
+      });
+  }, [isAdmin]);
 
   useEffect(() => {
     if (!isEdit) return;
-    api.merchant
+    scope.api
       .get(id)
       .then((l) => {
         setOriginal(l);
         setValues(toFormValues(l));
+        setMerchantId(String(l.merchant_id));
         if (l.status === 'KADALUARSA' || isPastDeadline(l.batas_waktu)) {
           setErrors({ batas_waktu: 'Batas waktu sudah lewat. Pilih tanggal baru untuk mengajukan ulang.' });
         }
       })
       .catch(setLoadError);
-  }, [isEdit, id]);
+  }, [isEdit, id, scope]);
 
   const initial = useMemo(() => (isEdit ? toFormValues(original) : EMPTY), [isEdit, original]);
-  const dirty = useDirty(values, initial);
+  const formDirty = useDirty(values, initial);
+  const pilihPerusahaan = isAdmin && !isEdit; // field Nama Perusahaan bisa diisi
+  const dirty = formDirty || (pilihPerusahaan && merchantId !== '');
+  const namaPerusahaan =
+    merchants?.find((m) => String(m.id) === merchantId)?.nama_perusahaan ?? original?.nama_perusahaan ?? '-';
   const status = original?.status;
   const isKadaluarsa = isEdit && (status === 'KADALUARSA' || isPastDeadline(original?.batas_waktu));
   const isDitolak = isEdit && status === 'DITOLAK';
@@ -79,9 +103,23 @@ export default function LowonganFormPage({ mode }) {
     };
   };
 
+  const onMerchantChange = (value) => {
+    setMerchantId(value);
+    if (errors.merchant_id) {
+      const { merchant_id: _removed, ...rest } = errors;
+      setErrors(rest);
+    }
+  };
+
+  const validateAll = () => {
+    const found = {};
+    if (pilihPerusahaan && !merchantId) found.merchant_id = 'Nama Perusahaan wajib dipilih';
+    return { ...found, ...validate(values) };
+  };
+
   const onSubmit = (e) => {
     e.preventDefault();
-    const found = validate(values);
+    const found = validateAll();
     setErrors(found);
     if (Object.keys(found).length) {
       setBanner(validationBanner(found));
@@ -97,7 +135,9 @@ export default function LowonganFormPage({ mode }) {
     if (!isEdit) {
       return {
         title: 'Data lowongan berhasil disimpan',
-        text: `${nama} sudah dikirim ke admin dan menunggu persetujuan (Pending Approval).`,
+        text: isAdmin
+          ? `${nama} untuk ${namaPerusahaan} sudah masuk Approval Lowongan dan menunggu persetujuan (Pending Approval).`
+          : `${nama} sudah dikirim ke admin dan menunggu persetujuan (Pending Approval).`,
       };
     }
     if (isKadaluarsa) {
@@ -122,9 +162,9 @@ export default function LowonganFormPage({ mode }) {
     setSaving(true);
     const payload = toPayload(values);
     try {
-      if (isEdit) await api.merchant.update(id, payload);
-      else await api.merchant.create(payload);
-      navigate('/merchant', { state: { flash: { tone: 'success', ...pesanBerhasil(payload) } } });
+      if (isEdit) await scope.api.update(id, payload);
+      else await scope.api.create(pilihPerusahaan ? { ...payload, merchantId: Number(merchantId) } : payload);
+      navigate(scope.paths.list, { state: { flash: { tone: 'success', ...pesanBerhasil(payload) } } });
     } catch (err) {
       setConfirmSave(false);
       setSaving(false);
@@ -138,11 +178,11 @@ export default function LowonganFormPage({ mode }) {
     }
   };
 
-  const leave = () => navigate('/merchant');
+  const leave = () => navigate(scope.paths.list);
   const cancel = () => (dirty ? setConfirmCancel(true) : leave());
 
   const crumbs = [
-    { label: 'Lowongan Saya', to: '/merchant' },
+    { label: scope.menuLabel, to: scope.paths.list },
     { label: isEdit ? 'Edit Lowongan' : 'Tambah Lowongan' },
   ];
 
@@ -159,9 +199,13 @@ export default function LowonganFormPage({ mode }) {
   if (isEdit && !original) return <div className="card loading-card">Memuat lowongan…</div>;
 
   const title = isEdit ? 'Edit Lowongan' : 'Tambah Lowongan';
-  const subtitle = isEdit
-    ? 'Perbarui data lowongan. Perubahan akan diajukan ulang ke Super Admin sebelum tayang.'
-    : 'Lengkapi data lowongan. Lowongan akan ditinjau Super Admin sebelum tayang.';
+  const subtitle = isAdmin
+    ? isEdit
+      ? `Perbarui data lowongan ${original.nama_perusahaan}. Perubahan masuk Approval Lowongan lagi sebelum tayang.`
+      : 'Pilih perusahaan lalu lengkapi data lowongan. Lowongan masuk Approval Lowongan sebelum tayang.'
+    : isEdit
+      ? 'Perbarui data lowongan. Perubahan akan diajukan ulang ke Super Admin sebelum tayang.'
+      : 'Lengkapi data lowongan. Lowongan akan ditinjau Super Admin sebelum tayang.';
   const submitLabel = isEdit ? (resubmitLike ? 'Simpan & Ajukan Ulang' : 'Simpan Perubahan') : 'Tambah Lowongan';
   const nama = values.nama_lowongan.trim() || original?.nama_lowongan || '';
 
@@ -170,8 +214,11 @@ export default function LowonganFormPage({ mode }) {
   if (!isEdit) {
     confirm = {
       title: `Simpan lowongan ${nama}?`,
-      text: 'Lowongan akan dikirim ke admin dengan status Pending Approval. Lowongan belum tayang di job portal sampai disetujui Super Admin.',
+      text: isAdmin
+        ? 'Lowongan akan masuk Approval Lowongan dengan status Pending Approval. Lowongan belum tayang di job portal sampai disetujui.'
+        : 'Lowongan akan dikirim ke admin dengan status Pending Approval. Lowongan belum tayang di job portal sampai disetujui Super Admin.',
       items: [
+        ...(isAdmin ? [['Nama Perusahaan', namaPerusahaan]] : []),
         ['Nama Lowongan', nama],
         ['Batas Waktu', formatDate(values.batas_waktu)],
         ['Status setelah disimpan', pending],
@@ -212,7 +259,9 @@ export default function LowonganFormPage({ mode }) {
     };
   }
 
-  const terisi = Object.keys(EMPTY).filter((k) => String(values[k]).trim() !== '').length;
+  const terisi =
+    Object.keys(EMPTY).filter((k) => String(values[k]).trim() !== '').length + (pilihPerusahaan && merchantId ? 1 : 0);
+  const totalKolom = Object.keys(EMPTY).length + (pilihPerusahaan ? 1 : 0);
 
   return (
     <form onSubmit={onSubmit} noValidate className="stack">
@@ -245,6 +294,17 @@ export default function LowonganFormPage({ mode }) {
         values={values}
         onChange={onChange}
         errors={errors}
+        perusahaan={
+          isAdmin
+            ? {
+                options: merchants ?? [],
+                loading: merchants === null,
+                value: merchantId,
+                onChange: onMerchantChange,
+                disabled: isEdit,
+              }
+            : undefined
+        }
         footer={
           <>
             <button type="button" className="btn btn--ghost" onClick={cancel}>
@@ -310,8 +370,9 @@ export default function LowonganFormPage({ mode }) {
             </p>
             <ModalSummary
               items={[
+                ...(pilihPerusahaan ? [['Nama Perusahaan', merchantId ? namaPerusahaan : '-']] : []),
                 ['Nama Lowongan', values.nama_lowongan.trim() || '-'],
-                ['Kolom terisi', `${terisi} dari ${Object.keys(EMPTY).length}`],
+                ['Kolom terisi', `${terisi} dari ${totalKolom}`],
               ]}
             />
           </>

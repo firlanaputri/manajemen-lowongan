@@ -1,15 +1,19 @@
-// Konfirmasi hapus lowongan oleh Merchant (desain D1). Dipakai di daftar dan detail lowongan.
+// Konfirmasi hapus lowongan (desain D1). Dipakai di daftar dan detail lowongan, oleh Merchant
+// maupun Super Admin (Manajemen Lowongan).
 import { formatDate } from '../lib/format.js';
+import { useScope } from '../lib/scope.jsx';
 import Modal, { ModalSummary } from './Modal.jsx';
 import StatusBadge from './StatusBadge.jsx';
 import { TrashIcon } from './Icons.jsx';
 
 export default function HapusLowonganModal({ lowongan, busy, onConfirm, onClose }) {
+  const { isAdmin } = useScope();
   if (!lowongan) return null;
   const text =
-    lowongan.status === 'AKTIF'
+    (lowongan.status === 'AKTIF'
       ? 'Lowongan yang sedang tayang akan langsung hilang dari job portal dan tidak bisa dilamar lagi oleh Job Seeker.'
-      : 'Lowongan beserta riwayat approval-nya akan dihapus dari sistem.';
+      : 'Lowongan beserta riwayat approval-nya akan dihapus dari sistem.') +
+    (isAdmin ? ` ${lowongan.nama_perusahaan} akan menerima notifikasi penghapusan.` : '');
   return (
     <Modal
       open

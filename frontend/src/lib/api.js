@@ -55,5 +55,15 @@ export const api = {
       request('POST', `/admin/approval-lowongan/${id}/reject`, { alasanPenolakan }),
     removeLowongan: (lowonganId) => request('DELETE', `/admin/lowongan/${lowonganId}`),
     runExpire: () => request('POST', '/admin/jobs/expire'),
+    merchants: () => request('GET', '/admin/merchants'),
+  },
+
+  // Manajemen Lowongan oleh Super Admin (bentuknya sama dengan api.merchant)
+  adminLowongan: {
+    list: () => request('GET', '/admin/lowongan'),
+    get: (id) => request('GET', `/admin/lowongan/${id}`),
+    create: (data) => request('POST', '/admin/lowongan', data),
+    update: (id, data) => request('PUT', `/admin/lowongan/${id}`, data),
+    remove: (id) => request('DELETE', `/admin/lowongan/${id}`),
   },
 };

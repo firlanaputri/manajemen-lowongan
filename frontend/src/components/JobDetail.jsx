@@ -1,6 +1,7 @@
 import { formatDate, formatRupiah, isPastDeadline } from '../lib/format.js';
 import { AlertIcon } from './Icons.jsx';
 import StatusBadge from './StatusBadge.jsx';
+import Deskripsi from './Deskripsi.jsx';
 
 function Item({ label, value, late, wide }) {
   return (
@@ -51,7 +52,7 @@ export default function JobDetail({ lowongan: l, footer, flagLate = true, status
       </div>
       <div className="detail__section">
         <h2>Deskripsi</h2>
-        <p className="detail__desc">{l.deskripsi_lowongan}</p>
+        <Deskripsi text={l.deskripsi_lowongan} />
       </div>
       <div className="detail__section">
         <h2>Detail Perusahaan</h2>
