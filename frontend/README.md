@@ -60,7 +60,7 @@ src/
     format.js              Format tanggal, rupiah, label status
     flash.js               Pesan berhasil/gagal antar halaman
     scope.jsx              Pengaturan per peran untuk halaman lowongan (API, alamat, label)
-  components/              Header, Sidebar, NotificationBell, UserSwitcher, JobTable, JobForm, JobDetail, Modal, Alert, StatusBadge
+  components/              Header, Sidebar, MerchantPicker, NotificationBell, UserSwitcher, JobTable, JobForm, JobDetail, Modal, Alert, StatusBadge
   pages/
     lowongan/              LowonganListPage, LowonganDetailPage, LowonganFormPage
                            (dipakai "Lowongan Saya" Merchant dan "Manajemen Lowongan" Super Admin)

@@ -1,4 +1,21 @@
 // Klien API ke backend (/portal/...). Tanpa autentikasi: backend menentukan user dari database.
+// Merchant aktif dipilih lewat dropdown "Masuk sebagai" dan dikirim sebagai header x-merchant-id.
+
+const KUNCI_MERCHANT = 'ml.merchantId';
+const merchantAktif = () => {
+  try {
+    return localStorage.getItem(KUNCI_MERCHANT);
+  } catch {
+    return null;
+  }
+};
+export const setMerchantAktif = (id) => {
+  try {
+    localStorage.setItem(KUNCI_MERCHANT, String(id));
+  } catch {
+    // localStorage tidak tersedia: backend memakai Merchant pertama
+  }
+};
 
 export class ApiError extends Error {
   constructor(status, message, errors) {
@@ -11,6 +28,8 @@ export class ApiError extends Error {
 async function request(method, path, body) {
   const headers = {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const merchantId = path.startsWith('/merchant/') ? merchantAktif() : null;
+  if (merchantId) headers['x-merchant-id'] = merchantId;
 
   let res;
   try {
@@ -35,6 +54,9 @@ async function request(method, path, body) {
 }
 
 export const api = {
+  // Pilihan "Masuk sebagai" di Portal Merchant
+  merchants: () => request('GET', '/merchants'),
+
   merchant: {
     me: () => request('GET', '/merchant/me'),
     list: () => request('GET', '/merchant/lowongan'),
