@@ -65,7 +65,7 @@ export default function AdminListPage() {
     <>
       <PageHeading
         title="Approval Lowongan"
-        subtitle="Tinjau lowongan yang diajukan Merchant. Lowongan tayang di job portal setelah Anda approve."
+        subtitle="Tinjau lowongan yang diajukan Merchant sebelum tayang di job portal."
         actions={
           <button type="button" className="btn btn--outline" onClick={runExpire} disabled={running}>
             <ClockIcon size={18} />

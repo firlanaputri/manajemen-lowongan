@@ -1,5 +1,5 @@
 // Utility service: Notification
-//   POST /notifications  { email, judul, isi } -> Send
+//   POST /notifications  { email, judul, isi, lowonganId? } -> Send
 //   GET  /notifications?email=...              -> riwayat (untuk demo)
 // Menerima alamat email (bukan merchantId) agar bisa dipakai ulang proses lain.
 import { Router } from 'express';
@@ -20,13 +20,15 @@ const transporter = config.smtp.host
   : nodemailer.createTransport({ jsonTransport: true });
 
 notificationRouter.post('/', async (req, res) => {
-  const { email, judul, isi } = req.body ?? {};
+  const { email, judul, isi, lowonganId } = req.body ?? {};
   if (!email || !judul || !isi) throw badRequest('email, judul, dan isi wajib diisi');
 
   await transporter.sendMail({ from: config.smtp.from, to: email, subject: judul, text: isi });
   if (!config.smtp.host) console.log(`[Notification] -> ${email}: ${judul} | ${isi}`);
 
-  const notifikasi = await prisma.notifikasi.create({ data: { email, judul, isi } });
+  const notifikasi = await prisma.notifikasi.create({
+    data: { email, judul, isi, lowongan_id: lowonganId ? Number(lowonganId) : null },
+  });
   res.status(201).json(notifikasi);
 });
 

@@ -1,8 +1,4 @@
-// Klien API ke backend (/portal/...). User dummy dikirim lewat header x-user-id.
-let currentUserId = null;
-export const setApiUser = (id) => {
-  currentUserId = id;
-};
+// Klien API ke backend (/portal/...). Tanpa autentikasi: backend menentukan user dari database.
 
 export class ApiError extends Error {
   constructor(status, message, errors) {
@@ -14,7 +10,6 @@ export class ApiError extends Error {
 
 async function request(method, path, body) {
   const headers = {};
-  if (currentUserId) headers['x-user-id'] = String(currentUserId);
   if (body !== undefined) headers['Content-Type'] = 'application/json';
 
   let res;
@@ -40,9 +35,8 @@ async function request(method, path, body) {
 }
 
 export const api = {
-  users: () => request('GET', '/users'),
-
   merchant: {
+    me: () => request('GET', '/merchant/me'),
     list: () => request('GET', '/merchant/lowongan'),
     get: (id) => request('GET', `/merchant/lowongan/${id}`),
     create: (data) => request('POST', '/merchant/lowongan', data),
@@ -52,6 +46,7 @@ export const api = {
   },
 
   admin: {
+    me: () => request('GET', '/admin/me'),
     approvals: (status) =>
       request('GET', `/admin/approval-lowongan${status ? `?status=${encodeURIComponent(status)}` : ''}`),
     approval: (id) => request('GET', `/admin/approval-lowongan/${id}`),

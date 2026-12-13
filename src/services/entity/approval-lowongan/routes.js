@@ -5,6 +5,7 @@
 //   POST /lowongan/:lowonganId/approval                                   Add (lihat lowonganApprovalRouter)
 import { Router } from 'express';
 import { prisma } from '../../../lib/prisma.js';
+import { selectPerusahaan } from '../../../lib/users.js';
 import { badRequest, notFound } from '../../../lib/errors.js';
 import { STATUS_APPROVAL, normalizeStatus, parseStatusList } from '../../../lib/status.js';
 
@@ -18,8 +19,8 @@ const parseId = (raw, name) => {
   return id;
 };
 
-// Data lowongan beserta nama perusahaan pengaju
-const includeLowongan = { lowongan: true };
+// Data lowongan beserta data perusahaan pengaju
+const includeLowongan = { lowongan: { include: { merchant: { select: selectPerusahaan } } } };
 
 approvalLowonganRouter.get('/', async (req, res) => {
   const { status, lowonganId } = req.query;

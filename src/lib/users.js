@@ -1,5 +1,14 @@
-// Akses data user dummy. Modul login/profile di luar scope, jadi cukup baca tabel users.
+// Akses data user. Modul login/profile di luar scope, jadi cukup baca tabel users.
 import { prisma } from './prisma.js';
 
 export const findUserById = (id) => prisma.user.findUnique({ where: { id: Number(id) } });
-export const listUsers = () => prisma.user.findMany({ orderBy: { id: 'asc' } });
+export const findFirstUserByRole = (role) => prisma.user.findFirst({ where: { role }, orderBy: { id: 'asc' } });
+
+// Data perusahaan Merchant untuk bagian "Detail Perusahaan" (tanpa nama/email pribadi user)
+export const selectPerusahaan = {
+  nama_perusahaan: true,
+  industri_perusahaan: true,
+  email_perusahaan: true,
+  telp_perusahaan: true,
+  alamat_perusahaan: true,
+};

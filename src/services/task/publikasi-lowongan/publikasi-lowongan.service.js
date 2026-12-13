@@ -14,16 +14,19 @@ import { findUserById } from '../../../lib/users.js';
 import { todayString, toDateString } from '../../../lib/dates.js';
 import { AppError, badRequest } from '../../../lib/errors.js';
 
-async function notifyMerchant(merchantId, judul, isi) {
-  const merchant = await findUserById(merchantId);
+async function notifyMerchant(lowongan, judul, isi) {
+  const merchant = await findUserById(lowongan.merchant_id);
   if (!merchant) return;
   try {
-    await notificationClient.send({ email: merchant.email, judul, isi });
+    await notificationClient.send({ email: merchant.email, judul, isi, lowonganId: lowongan.id });
   } catch (err) {
     // Gagal kirim notifikasi tidak membatalkan proses utama
     console.error('[PublikasiLowongan] Gagal kirim notifikasi:', err.message);
   }
 }
+
+// "2026-10-25" -> "25-10-2026", format tanggal di notifikasi
+const tanggal = (value) => toDateString(value).split('-').reverse().join('-');
 
 // Penandaan Kadaluarsa: lowongan + approval yang masih menunggu
 async function markKadaluarsa(lowongan) {
@@ -33,10 +36,9 @@ async function markKadaluarsa(lowongan) {
     await approvalLowonganClient.updateStatus(a.id, { status: 'kadaluarsa' });
   }
   await notifyMerchant(
-    lowongan.merchant_id,
-    'Lowongan Kadaluarsa',
-    `Lowongan "${lowongan.nama_lowongan}" sudah melewati batas waktu (${toDateString(lowongan.batas_waktu)}). ` +
-      'Silakan perbarui deadline lewat Edit Lowongan agar bisa diajukan ulang.',
+    lowongan,
+    `Lowongan ${lowongan.nama_lowongan} kadaluarsa`,
+    `Batas waktu ${tanggal(lowongan.batas_waktu)} sudah lewat. Perbarui batas waktu lewat Edit Lowongan.`,
   );
 }
 
@@ -52,7 +54,7 @@ export const publikasiLowongan = {
     const { data } = await verifyLowonganClient.verifyFields(fields);
     const lowongan = await lowonganClient.add({
       ...data,
-      merchantId: merchant.id, // dari session login, bukan input Merchant
+      merchantId: merchant.id, // dari user aktif, bukan input Merchant
       companyName: merchant.nama_perusahaan,
     });
     const approval = await approvalLowonganClient.add(lowongan.id);
@@ -79,6 +81,14 @@ export const publikasiLowongan = {
     const lowongan = await lowonganClient.getDetails(lowonganId);
     assertOwner(user, lowongan);
     await lowonganClient.remove(lowonganId);
+    // Dihapus Super Admin: Merchant diberi tahu
+    if (user.role === 'SUPER_ADMIN') {
+      await notifyMerchant(
+        lowongan,
+        `Lowongan ${lowongan.nama_lowongan} dihapus`,
+        'Lowongan dihapus dari sistem oleh Super Admin.',
+      );
+    }
     return { message: 'Lowongan berhasil dihapus' };
   },
 
@@ -102,9 +112,9 @@ export const publikasiLowongan = {
       });
       await lowonganClient.updateStatus(lowongan.id, 'ditolak');
       await notifyMerchant(
-        lowongan.merchant_id,
-        'Lowongan Ditolak',
-        `Lowongan "${lowongan.nama_lowongan}" ditolak. Alasan: ${alasanPenolakan.trim()}`,
+        lowongan,
+        `Lowongan ${lowongan.nama_lowongan} ditolak`,
+        `Alasan: ${alasanPenolakan.trim()}`,
       );
       return { message: 'Lowongan ditolak', approval: updated };
     }
@@ -124,9 +134,9 @@ export const publikasiLowongan = {
     const updated = await approvalLowonganClient.updateStatus(approvalId, { status: 'disetujui', adminId: admin.id });
     await lowonganClient.updateStatus(lowongan.id, 'aktif');
     await notifyMerchant(
-      lowongan.merchant_id,
-      'Lowongan Disetujui',
-      `Lowongan "${lowongan.nama_lowongan}" telah disetujui dan sekarang tayang di job portal.`,
+      lowongan,
+      `Lowongan ${lowongan.nama_lowongan} disetujui`,
+      'Lowongan kini berstatus Aktif dan tayang di job portal.',
     );
     return { message: 'Lowongan disetujui dan tayang', approval: updated };
   },

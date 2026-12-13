@@ -1,6 +1,6 @@
 # Manajemen Lowongan (Job Vacancy System)
 
-Kerangka backend Node.js untuk modul **Manajemen Lowongan** saja: Add, Edit, Delete, View, dan Approval Lowongan, plus penandaan Kadaluarsa otomatis setiap hari. Login, lamaran, dan profil di luar scope; user dan auth dibuat dummy.
+Kerangka backend Node.js untuk modul **Manajemen Lowongan** saja: Add, Edit, Delete, View, dan Approval Lowongan, plus penandaan Kadaluarsa otomatis setiap hari. Login, lamaran, dan profil di luar scope; user diambil langsung dari database tanpa autentikasi.
 
 Stack: Express 5, PostgreSQL, Prisma 6, Zod 4, node-cron, nodemailer.
 
@@ -66,13 +66,14 @@ npm run dev                 # http://localhost:5173
 
 Dari folder induk bisa juga: `npm run web:install` sekali, lalu `npm run web`.
 
-Buka http://localhost:5173, pilih user dummy (Merchant atau Super Admin), lalu coba alurnya. Frontend memanggil backend lewat proxy Vite (`/portal` diteruskan ke `http://localhost:3000`), jadi backend tidak perlu CORS. Detail ada di [`frontend/README.md`](frontend/README.md).
+Buka http://localhost:5173 (langsung masuk ke portal Merchant; Panel Admin di `/admin`), lalu coba alurnya. Frontend memanggil backend lewat proxy Vite (`/portal` diteruskan ke `http://localhost:3000`), jadi backend tidak perlu CORS. Detail ada di [`frontend/README.md`](frontend/README.md).
 
 Contoh request ada di `requests.http` (bisa dijalankan dengan ekstensi REST Client di VS Code, atau disalin ke Postman).
 
 ## User dummy
 
-Tidak ada password. Pilih user dengan header `x-user-id`.
+Tidak ada autentikasi maupun session. User aktif langsung diambil dari database sesuai portal:
+`/portal/merchant/*` memakai user `MERCHANT` pertama (id terkecil), `/portal/admin/*` memakai user `SUPER_ADMIN` pertama.
 
 | id | Peran | Perusahaan |
 |----|-------|------------|
@@ -80,7 +81,7 @@ Tidak ada password. Pilih user dengan header `x-user-id`.
 | 2 | Merchant | CV Sinar Teknologi |
 | 3 | Super Admin | - |
 
-`GET /portal/users` menampilkan daftar ini.
+`GET /portal/merchant/me` dan `GET /portal/admin/me` menampilkan user yang sedang dipakai.
 
 ## Struktur dan pemetaan ke desain SOA
 
@@ -94,7 +95,7 @@ src/
     utility/notification/        Notification (email)             -> /api/v1/notifications
   portal/                        API untuk frontend (Merchant, Super Admin, Job Seeker)
   jobs/                          Scheduler harian Kadaluarsa (node-cron)
-  middleware/                    Auth dummy dan error handler
+  middleware/                    User aktif (dari database) dan error handler
 prisma/                          schema.prisma, migrations, dan seed.js
 frontend/                        Aplikasi React (Vite) untuk Merchant dan Super Admin
 database/                        schema.sql dan seed.sql untuk import manual
@@ -102,7 +103,7 @@ database/                        schema.sql dan seed.sql untuk import manual
 
 Setiap service punya `routes.js` (endpoint REST) dan `client.js` (pemanggil HTTP). Task service Publikasi Lowongan hanya memakai `client.js` sehingga semua komposisi terjadi lewat REST. Saat ini semua service jalan dalam satu proses; untuk memisah deploy cukup jalankan service di proses lain dan ganti `SERVICE_BASE_URL`.
 
-Sesuai Langkah 14, task service tidak diekspos sebagai endpoint sendiri. Frontend memanggil `/portal/...`, yang membaca session (user dummy) lalu memanggil task service.
+Sesuai Langkah 14, task service tidak diekspos sebagai endpoint sendiri. Frontend memanggil `/portal/...`, yang mengambil user aktif dari database lalu memanggil task service.
 
 ## Endpoint
 
@@ -124,11 +125,12 @@ Sesuai Langkah 14, task service tidak diekspos sebagai endpoint sendiri. Fronten
 | GET | /lowongan-verifications?batasWaktu= | Verify Lowongan | Verify Deadline |
 | POST | /notifications | Notification | Send |
 
-### Portal (`/portal`, pakai header `x-user-id`)
+### Portal (`/portal`, tanpa autentikasi)
 
 | Method | Path | Peran | Use case |
 |---|---|---|---|
 | GET | /lowongan, /lowongan/:id | Publik | View Lowongan (hanya status Aktif) |
+| GET | /merchant/me, /admin/me | Merchant / Super Admin | User aktif (diambil dari database) |
 | GET | /merchant/lowongan | Merchant | Daftar Lowongan milik sendiri |
 | POST | /merchant/lowongan | Merchant | Add Lowongan (Submit) |
 | PUT | /merchant/lowongan/:id | Merchant | Edit Lowongan, otomatis diajukan ulang |

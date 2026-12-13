@@ -2,13 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../../lib/api.js';
 import { useFlash } from '../../lib/flash.js';
-import { formatDate } from '../../lib/format.js';
 import PageHeading from '../../components/PageHeading.jsx';
 import Alert from '../../components/Alert.jsx';
-import Modal, { ModalSummary } from '../../components/Modal.jsx';
-import StatusBadge from '../../components/StatusBadge.jsx';
+import HapusLowonganModal, { pesanDihapus } from '../../components/HapusLowonganModal.jsx';
 import { MerchantJobTable } from '../../components/JobTable.jsx';
-import { PlusIcon, TrashIcon } from '../../components/Icons.jsx';
+import { PlusIcon } from '../../components/Icons.jsx';
 
 const TABS = [
   { key: 'ALL', label: 'Semua' },
@@ -51,7 +49,7 @@ export default function MerchantListPage() {
     setDeleting(true);
     try {
       await api.merchant.remove(toDelete.id);
-      setFlash({ tone: 'success', title: 'Lowongan berhasil dihapus', text: `${toDelete.nama_lowongan} sudah dihapus dari daftar.` });
+      setFlash(pesanDihapus(toDelete));
       setToDelete(null);
       load();
     } catch (err) {
@@ -108,35 +106,12 @@ export default function MerchantListPage() {
         <MerchantJobTable rows={visible} onDelete={setToDelete} />
       )}
 
-      <Modal
-        open={!!toDelete}
-        tone="danger"
-        icon={<TrashIcon size={24} />}
-        title={`Hapus lowongan ${toDelete?.nama_lowongan ?? ''}?`}
-        onClose={() => !deleting && setToDelete(null)}
-        actions={
-          <>
-            <button type="button" className="btn btn--ghost" onClick={() => setToDelete(null)} disabled={deleting}>
-              Batal
-            </button>
-            <button type="button" className="btn btn--danger" onClick={confirmDelete} disabled={deleting}>
-              <TrashIcon size={18} />
-              {deleting ? 'Menghapus…' : 'Ya, Hapus'}
-            </button>
-          </>
-        }
-      >
-        <p>Lowongan dan riwayat approval-nya akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.</p>
-        {toDelete && (
-          <ModalSummary
-            items={[
-              ['Nama Lowongan', toDelete.nama_lowongan],
-              ['Batas Waktu', formatDate(toDelete.batas_waktu)],
-              ['Status', <StatusBadge key="s" status={toDelete.status} />],
-            ]}
-          />
-        )}
-      </Modal>
+      <HapusLowonganModal
+        lowongan={toDelete}
+        busy={deleting}
+        onConfirm={confirmDelete}
+        onClose={() => setToDelete(null)}
+      />
     </>
   );
 }

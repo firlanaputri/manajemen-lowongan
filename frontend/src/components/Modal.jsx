@@ -4,14 +4,19 @@ import { useEffect, useId, useRef } from 'react';
 export default function Modal({ open, tone = 'primary', icon, title, children, onClose, actions }) {
   const titleId = useId();
   const ref = useRef(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
+  // Fokus ke dialog hanya sekali saat dibuka. onClose disimpan di ref supaya
+  // efek ini tidak jalan ulang tiap render (mis. tiap ketikan di textarea),
+  // yang tadinya merebut fokus dari input di dalam modal.
   useEffect(() => {
     if (!open) return undefined;
-    const onKey = (e) => e.key === 'Escape' && onClose?.();
+    const onKey = (e) => e.key === 'Escape' && onCloseRef.current?.();
     document.addEventListener('keydown', onKey);
     ref.current?.focus();
     return () => document.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
   return (

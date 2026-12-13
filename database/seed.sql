@@ -2,10 +2,10 @@
 -- Sama dengan prisma/seed.js: kosongkan tabel lalu isi ulang.
 TRUNCATE TABLE notifikasi, approval_lowongan, lowongan, users RESTART IDENTITY CASCADE;
 
-INSERT INTO users (nama, email, role, nama_perusahaan) VALUES
-  ('Budi (HR)',   'hr@majujaya.co.id',      'MERCHANT',    'PT Maju Jaya'),        -- id 1
-  ('Sari (HR)',   'hr@sinarteknologi.id',   'MERCHANT',    'CV Sinar Teknologi'),  -- id 2
-  ('Super Admin', 'admin@jobvacancy.local', 'SUPER_ADMIN', NULL);                  -- id 3
+INSERT INTO users (nama, email, role, nama_perusahaan, industri_perusahaan, email_perusahaan, telp_perusahaan, alamat_perusahaan) VALUES
+  ('Budi (HR)',   'hr@majujaya.co.id',      'MERCHANT',    'PT Maju Jaya',       'Teknologi Informasi', 'info@majujaya.co.id',      '021-5551234', 'Jl. Jend. Sudirman No. 45, Jakarta Selatan'), -- id 1
+  ('Sari (HR)',   'hr@sinarteknologi.id',   'MERCHANT',    'CV Sinar Teknologi', 'Manufaktur',          'kontak@sinarteknologi.id', '031-7778899', 'Jl. Raya Darmo No. 12, Surabaya'),            -- id 2
+  ('Super Admin', 'admin@jobvacancy.local', 'SUPER_ADMIN', NULL,                 NULL,                  NULL,                       NULL,          NULL);                                         -- id 3
 
 -- Lowongan 1: menunggu approval, deadline 30 hari lagi
 INSERT INTO lowongan (merchant_id, nama_perusahaan, nama_lowongan, jumlah_lowongan, industri_lowongan,
