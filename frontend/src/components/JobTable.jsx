@@ -26,15 +26,16 @@ function Empty({ children }) {
   return <div className="table-empty">{children}</div>;
 }
 
-// Tabel "Lowongan Saya" (Merchant)
-export function MerchantJobTable({ rows, onDelete }) {
+// Tabel lowongan: "Lowongan Saya" (Merchant) dan "Manajemen Lowongan" (Super Admin, dengan kolom Perusahaan)
+export function LowonganTable({ rows, onDelete, paths, showCompany = false }) {
   return (
-    <section className="table-card" aria-label="Daftar lowongan saya">
+    <section className="table-card" aria-label="Daftar lowongan">
       <div className="table-scroll">
-        <div className="table table--merchant" role="table">
+        <div className={`table ${showCompany ? 'table--lowongan-admin' : 'table--merchant'}`} role="table">
           <div className="table__head" role="row">
             <span role="columnheader">Id</span>
             <span role="columnheader">Nama Lowongan</span>
+            {showCompany && <span role="columnheader">Perusahaan</span>}
             <span role="columnheader">Batas Waktu</span>
             <span role="columnheader">Status Lowongan</span>
             <span role="columnheader" className="ta-right">
@@ -49,6 +50,11 @@ export function MerchantJobTable({ rows, onDelete }) {
               <span role="cell">
                 <Name l={l} />
               </span>
+              {showCompany && (
+                <span className="cell-company" role="cell">
+                  {l.nama_perusahaan}
+                </span>
+              )}
               <span role="cell">
                 <Deadline value={l.batas_waktu} showLate={l.status !== 'DITOLAK'} />
               </span>
@@ -56,10 +62,10 @@ export function MerchantJobTable({ rows, onDelete }) {
                 <StatusBadge status={l.status} />
               </span>
               <span className="cell-actions" role="cell">
-                <Link to={`/merchant/lowongan/${l.id}`} className="icon-btn icon-btn--view" aria-label={`Lihat detail ${l.nama_lowongan}`} title="Lihat detail">
+                <Link to={paths.detail(l.id)} className="icon-btn icon-btn--view" aria-label={`Lihat detail ${l.nama_lowongan}`} title="Lihat detail">
                   <EyeIcon />
                 </Link>
-                <Link to={`/merchant/lowongan/${l.id}/edit`} className="icon-btn" aria-label={`Edit ${l.nama_lowongan}`} title="Edit">
+                <Link to={paths.edit(l.id)} className="icon-btn" aria-label={`Edit ${l.nama_lowongan}`} title="Edit">
                   <PencilIcon />
                 </Link>
                 <button type="button" className="icon-btn icon-btn--danger" aria-label={`Hapus ${l.nama_lowongan}`} title="Hapus" onClick={() => onDelete(l)}>

@@ -1,17 +1,25 @@
-import { Link, NavLink } from 'react-router';
-import { BriefcaseIcon } from './Icons.jsx';
+import { Link } from 'react-router';
+import { BriefcaseIcon, MenuIcon } from './Icons.jsx';
 import NotificationBell from './NotificationBell.jsx';
 import UserSwitcher from './UserSwitcher.jsx';
 
-export default function Header({ user }) {
+// Header atas. Menu navigasi ada di Sidebar; tombol menu hanya tampil di layar kecil.
+export default function Header({ user, menuOpen, onMenuToggle }) {
   const isAdmin = user.role === 'SUPER_ADMIN';
-  const nav = isAdmin
-    ? [{ to: '/admin', label: 'Approval Lowongan' }]
-    : [{ to: '/merchant', label: 'Lowongan Saya' }];
 
   return (
     <header className="header">
-      <div className="container header__inner">
+      <div className="header__inner">
+        <button
+          type="button"
+          className="header__icon-btn header__menu-btn"
+          onClick={onMenuToggle}
+          aria-label={menuOpen ? 'Tutup menu' : 'Buka menu'}
+          aria-expanded={menuOpen}
+          aria-controls="sidebar"
+        >
+          <MenuIcon />
+        </button>
         <Link to={isAdmin ? '/admin' : '/merchant'} className="brand">
           <span className="brand__logo">
             <BriefcaseIcon />
@@ -21,13 +29,6 @@ export default function Header({ user }) {
             <span className="brand__sub">{isAdmin ? 'Panel Admin' : 'Portal Merchant'}</span>
           </span>
         </Link>
-        <nav aria-label="Menu utama" className="header__nav">
-          {nav.map((n) => (
-            <NavLink key={n.to} to={n.to} className="header__link">
-              {n.label}
-            </NavLink>
-          ))}
-        </nav>
         <div className="header__right">
           {!isAdmin && <NotificationBell key={user.id} user={user} />}
           <UserSwitcher user={user} />

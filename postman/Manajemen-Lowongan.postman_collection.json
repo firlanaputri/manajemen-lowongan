@@ -252,6 +252,126 @@
           }
         },
         {
+          "name": "Daftar Merchant (pilihan Nama Perusahaan)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/portal/admin/merchants",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portal",
+                "admin",
+                "merchants"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Manajemen Lowongan: daftar semua lowongan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/portal/admin/lowongan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portal",
+                "admin",
+                "lowongan"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Manajemen Lowongan: detail lowongan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/portal/admin/lowongan/{{lowonganId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portal",
+                "admin",
+                "lowongan",
+                "{{lowonganId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Manajemen Lowongan: tambah atas nama Merchant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/portal/admin/lowongan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portal",
+                "admin",
+                "lowongan"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"merchantId\": 2,\n  \"nama_lowongan\": \"Quality Control Staff\",\n  \"jumlah_lowongan\": 2,\n  \"industri_lowongan\": \"Manufaktur\",\n  \"batas_waktu\": \"2027-03-31\",\n  \"gaji_minimum\": 5000000,\n  \"gaji_maksimum\": 7000000,\n  \"jenis_pekerjaan\": \"Full Time\",\n  \"sistem_kerja\": \"WFO\",\n  \"lokasi\": \"Surabaya\",\n  \"deskripsi_lowongan\": \"Memeriksa kualitas produk sesuai standar.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Manajemen Lowongan: edit (diajukan ulang)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/portal/admin/lowongan/{{lowonganId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portal",
+                "admin",
+                "lowongan",
+                "{{lowonganId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_lowongan\": \"Backend Developer (Node.js) - Senior\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "Daftar Approval (Need Approval + Kadaluarsa)",
           "request": {
             "method": "GET",

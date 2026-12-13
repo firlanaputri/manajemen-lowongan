@@ -1,11 +1,12 @@
+// Daftar lowongan: "Lowongan Saya" (Merchant) dan "Manajemen Lowongan" (Super Admin)
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { api } from '../../lib/api.js';
+import { useScope } from '../../lib/scope.jsx';
 import { useFlash } from '../../lib/flash.js';
 import PageHeading from '../../components/PageHeading.jsx';
 import Alert from '../../components/Alert.jsx';
 import HapusLowonganModal, { pesanDihapus } from '../../components/HapusLowonganModal.jsx';
-import { MerchantJobTable } from '../../components/JobTable.jsx';
+import { LowonganTable } from '../../components/JobTable.jsx';
 import { PlusIcon } from '../../components/Icons.jsx';
 
 const TABS = [
@@ -16,7 +17,8 @@ const TABS = [
   { key: 'KADALUARSA', label: 'Kadaluarsa' },
 ];
 
-export default function MerchantListPage() {
+export default function LowonganListPage() {
+  const scope = useScope();
   const [rows, setRows] = useState(null);
   const [error, setError] = useState(null);
   const [tab, setTab] = useState('ALL');
@@ -26,12 +28,12 @@ export default function MerchantListPage() {
 
   const load = useCallback(async () => {
     try {
-      setRows(await api.merchant.list());
+      setRows(await scope.api.list());
       setError(null);
     } catch (err) {
       setError(err.message);
     }
-  }, []);
+  }, [scope]);
 
   useEffect(() => {
     load();
@@ -48,7 +50,7 @@ export default function MerchantListPage() {
   const confirmDelete = async () => {
     setDeleting(true);
     try {
-      await api.merchant.remove(toDelete.id);
+      await scope.api.remove(toDelete.id);
       setFlash(pesanDihapus(toDelete));
       setToDelete(null);
       load();
@@ -63,10 +65,10 @@ export default function MerchantListPage() {
   return (
     <>
       <PageHeading
-        title="Daftar Lowongan"
-        subtitle="Kelola lowongan yang Anda ajukan. Lowongan baru tayang di job portal setelah disetujui Super Admin."
+        title={scope.listTitle}
+        subtitle={scope.listSubtitle}
         actions={
-          <Link to="/merchant/tambah" className="btn btn--primary">
+          <Link to={scope.paths.add} className="btn btn--primary">
             <PlusIcon size={18} />
             Tambah Lowongan
           </Link>
@@ -103,7 +105,7 @@ export default function MerchantListPage() {
       {rows === null && !error ? (
         <div className="card loading-card">Memuat lowongan…</div>
       ) : (
-        <MerchantJobTable rows={visible} onDelete={setToDelete} />
+        <LowonganTable rows={visible} onDelete={setToDelete} paths={scope.paths} showCompany={scope.isAdmin} />
       )}
 
       <HapusLowonganModal

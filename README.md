@@ -140,6 +140,10 @@ Sesuai Langkah 14, task service tidak diekspos sebagai endpoint sendiri. Fronten
 | GET | /admin/approval-lowongan/:id | Super Admin | Lihat Detail |
 | POST | /admin/approval-lowongan/:id/approve | Super Admin | Approve (cek deadline) |
 | POST | /admin/approval-lowongan/:id/reject | Super Admin | Reject, body `{ "alasanPenolakan": "..." }` |
+| GET | /admin/merchants | Super Admin | Daftar Merchant (pilihan Nama Perusahaan) |
+| GET | /admin/lowongan, /admin/lowongan/:id | Super Admin | Manajemen Lowongan: semua lowongan / detail |
+| POST | /admin/lowongan | Super Admin | Tambah lowongan atas nama Merchant, body `{ "merchantId": 2, ...field form }` |
+| PUT | /admin/lowongan/:id | Super Admin | Edit lowongan (diajukan ulang; pemilik tidak berubah) |
 | DELETE | /admin/lowongan/:id | Super Admin | Delete Lowongan |
 | POST | /admin/jobs/expire | Super Admin | Jalankan cek Kadaluarsa sekarang (demo) |
 

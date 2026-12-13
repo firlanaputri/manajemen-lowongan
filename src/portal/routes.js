@@ -3,7 +3,8 @@
 // task service Publikasi Lowongan atau langsung ke entity service untuk operasi baca.
 import { Router } from 'express';
 import { currentUser } from '../middleware/current-user.js';
-import { notFound } from '../lib/errors.js';
+import { badRequest, notFound } from '../lib/errors.js';
+import { findUserById, listMerchants } from '../lib/users.js';
 import { publikasiLowongan } from '../services/task/publikasi-lowongan/publikasi-lowongan.service.js';
 import { lowonganClient } from '../services/entity/lowongan/client.js';
 import { approvalLowonganClient } from '../services/entity/approval-lowongan/client.js';
@@ -78,7 +79,32 @@ admin.post('/approval-lowongan/:id/reject', async (req, res) => {
     }),
   );
 });
-// Delete Lowongan oleh Super Admin
+// ---------- Super Admin: Manajemen Lowongan ----------
+// Alurnya sama dengan Merchant (lowongan tetap masuk Approval Lowongan), hanya saja
+// Super Admin memilih Merchant pemilik lowongan lewat field "Nama Perusahaan".
+admin.get('/merchants', async (_req, res) => {
+  res.json(await listMerchants());
+});
+admin.get('/lowongan', async (req, res) => {
+  res.json(await lowonganClient.getList({ status: req.query.status }));
+});
+admin.get('/lowongan/:id', async (req, res) => {
+  res.json(await lowonganClient.getDetails(req.params.id));
+});
+admin.post('/lowongan', async (req, res) => {
+  const { merchantId, ...fields } = req.body ?? {};
+  const merchantUser = Number.isInteger(Number(merchantId)) && merchantId ? await findUserById(merchantId) : null;
+  if (!merchantUser || merchantUser.role !== 'MERCHANT') {
+    throw badRequest('Nama Perusahaan wajib dipilih', { merchant_id: 'Nama Perusahaan wajib dipilih' });
+  }
+  res.status(201).json(await publikasiLowongan.submit(merchantUser, fields));
+});
+// Edit oleh Super Admin: diajukan ulang untuk approval, pemilik (Merchant) tidak berubah
+admin.put('/lowongan/:id', async (req, res) => {
+  const { merchantId: _ignored, ...fields } = req.body ?? {};
+  res.json(await publikasiLowongan.resubmit(req.user, req.params.id, fields));
+});
+// Delete Lowongan oleh Super Admin (Merchant pemilik diberi notifikasi)
 admin.delete('/lowongan/:id', async (req, res) => {
   res.json(await publikasiLowongan.remove(req.user, req.params.id));
 });

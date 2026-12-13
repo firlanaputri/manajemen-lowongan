@@ -12,3 +12,11 @@ export const selectPerusahaan = {
   telp_perusahaan: true,
   alamat_perusahaan: true,
 };
+
+// Daftar Merchant (untuk pilihan "Nama Perusahaan" saat Super Admin menambah lowongan)
+export const listMerchants = () =>
+  prisma.user.findMany({
+    where: { role: 'MERCHANT' },
+    select: { id: true, ...selectPerusahaan },
+    orderBy: { nama_perusahaan: 'asc' },
+  });

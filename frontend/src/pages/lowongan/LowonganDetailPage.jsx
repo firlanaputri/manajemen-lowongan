@@ -1,6 +1,7 @@
+// Detail lowongan untuk Merchant ("Lowongan Saya") dan Super Admin ("Manajemen Lowongan")
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { api } from '../../lib/api.js';
+import { useScope } from '../../lib/scope.jsx';
 import { formatDate, formatDateTime, isPastDeadline } from '../../lib/format.js';
 import PageHeading from '../../components/PageHeading.jsx';
 import Alert from '../../components/Alert.jsx';
@@ -10,7 +11,7 @@ import StatusBadge from '../../components/StatusBadge.jsx';
 import { PencilIcon, TrashIcon } from '../../components/Icons.jsx';
 
 // Banner sesuai status lowongan
-function StatusNotice({ lowongan }) {
+function StatusNotice({ lowongan, isAdmin }) {
   const last = lowongan.approvals?.[0];
   switch (lowongan.status) {
     case 'DITOLAK': {
@@ -41,6 +42,12 @@ function StatusNotice({ lowongan }) {
         <Alert tone="info" title="Menunggu persetujuan Super Admin">
           Diajukan {formatDateTime(last?.created_at ?? lowongan.updated_at)}. Lowongan tayang di job portal setelah
           disetujui.
+          {isAdmin && last?.status === 'NEED_APPROVAL' && (
+            <>
+              {' '}
+              <Link to={`/admin/approval/${last.id}`}>Tinjau di Approval Lowongan</Link>
+            </>
+          )}
         </Alert>
       );
     default:
@@ -81,7 +88,8 @@ function ApprovalHistory({ approvals }) {
   );
 }
 
-export default function MerchantDetailPage() {
+export default function LowonganDetailPage() {
+  const scope = useScope();
   const { id } = useParams();
   const navigate = useNavigate();
   const [lowongan, setLowongan] = useState(null);
@@ -92,11 +100,11 @@ export default function MerchantDetailPage() {
 
   const load = useCallback(async () => {
     try {
-      setLowongan(await api.merchant.get(id));
+      setLowongan(await scope.api.get(id));
     } catch (err) {
       setError(err);
     }
-  }, [id]);
+  }, [id, scope]);
 
   useEffect(() => {
     load();
@@ -105,8 +113,8 @@ export default function MerchantDetailPage() {
   const doDelete = async () => {
     setDeleting(true);
     try {
-      await api.merchant.remove(id);
-      navigate('/merchant', {
+      await scope.api.remove(id);
+      navigate(scope.paths.list, {
         state: { flash: pesanDihapus(lowongan) },
       });
     } catch (err) {
@@ -116,7 +124,7 @@ export default function MerchantDetailPage() {
     }
   };
 
-  const crumbs = [{ label: 'Lowongan Saya', to: '/merchant' }, { label: 'Detail Lowongan' }];
+  const crumbs = [{ label: scope.menuLabel, to: scope.paths.list }, { label: 'Detail Lowongan' }];
 
   if (error) {
     return (
@@ -150,7 +158,7 @@ export default function MerchantDetailPage() {
           </span>
         }
       />
-      <StatusNotice lowongan={lowongan} />
+      <StatusNotice lowongan={lowongan} isAdmin={scope.isAdmin} />
       {deleteError && (
         <Alert tone="error" title="Lowongan tidak berhasil dihapus" onClose={() => setDeleteError(null)}>
           {deleteError}
@@ -165,7 +173,7 @@ export default function MerchantDetailPage() {
               <TrashIcon size={18} />
               Hapus Lowongan
             </button>
-            <Link to={`/merchant/lowongan/${lowongan.id}/edit`} className="btn btn--primary btn--lg">
+            <Link to={scope.paths.edit(lowongan.id)} className="btn btn--primary btn--lg">
               <PencilIcon size={18} />
               {needsResubmit ? 'Edit & Ajukan Ulang' : 'Edit Lowongan'}
             </Link>
