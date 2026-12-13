@@ -93,7 +93,7 @@ export default function LowonganFormPage({ mode }) {
   const validationBanner = (found) => {
     const msgs = Object.values(found);
     const n = msgs.length;
-    const semuaWajib = msgs.every((m) => m.endsWith('wajib diisi'));
+    const semuaWajib = msgs.every((m) => /wajib (diisi|dipilih)$/.test(m));
     return {
       tone: 'error',
       title: 'Lowongan tidak berhasil disimpan',
