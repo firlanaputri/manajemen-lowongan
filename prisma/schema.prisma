@@ -3,9 +3,13 @@ generator client {
   provider = "prisma-client-js"
 }
 
+// DATABASE_URL: koneksi yang dipakai aplikasi (di Supabase: pooler, port 6543).
+// DIRECT_URL: koneksi langsung untuk migrasi (di Supabase: port 5432).
+// Untuk database lokal, isi keduanya dengan alamat yang sama.
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 enum Role {

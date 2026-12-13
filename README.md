@@ -159,3 +159,36 @@ Sesuai Langkah 14, task service tidak diekspos sebagai endpoint sendiri. Fronten
 - Komposisi lewat HTTP belum transaksional; bila satu langkah gagal, data bisa setengah tersimpan.
 - Belum ada test otomatis.
 - Status "sudah dibaca" notifikasi baru disimpan di browser (localStorage), belum di database.
+
+## Deploy ke Vercel + Supabase
+
+Frontend (statis) dan backend (Express sebagai serverless function di `api/index.js`)
+dideploy dalam **satu project Vercel**. Database memakai PostgreSQL di Supabase.
+
+1. **Supabase**: buat project baru (region *Southeast Asia (Singapore)*). Buka
+   **Connect** → **ORMs** → **Prisma**, lalu salin dua alamat:
+   - `DATABASE_URL`: Transaction pooler, port **6543**, akhiri dengan `?pgbouncer=true&connection_limit=1`
+   - `DIRECT_URL`: koneksi langsung/Session pooler, port **5432**
+2. **Isi tabel + data contoh** (sekali saja, dari komputer lokal). Simpan dua alamat
+   di atas ke file `.env.supabase` (tidak ikut git), lalu:
+   ```bash
+   set -a; source .env.supabase; set +a
+   npx prisma migrate deploy && npm run db:seed
+   ```
+3. **Vercel**: *Add New → Project*, import repo ini dari GitHub. Pengaturan build
+   sudah ada di `vercel.json`. Isi **Environment Variables**:
+   | Nama | Nilai |
+   |---|---|
+   | `DATABASE_URL` | alamat pooler (6543) dari Supabase |
+   | `DIRECT_URL` | alamat langsung (5432) dari Supabase |
+   | `CRON_SECRET` | string acak bebas |
+   | `TZ_APP` | `Asia/Jakarta` |
+4. Klik **Deploy**. Setiap build menjalankan `prisma migrate deploy` lebih dulu.
+
+Catatan:
+- Cek kadaluarsa harian dijalankan **Vercel Cron** (`vercel.json`, 17:05 UTC = 00:05 WIB)
+  lewat `GET /api/cron/expire`; `node-cron` hanya dipakai saat jalan lokal.
+- Antar-service memanggil lewat domain production Vercel (`VERCEL_PROJECT_PRODUCTION_URL`).
+  Isi `SERVICE_BASE_URL` bila memakai domain lain.
+- Aplikasi **tidak punya login**: siapa pun yang tahu URL-nya bisa bertindak sebagai
+  Merchant maupun Super Admin.
