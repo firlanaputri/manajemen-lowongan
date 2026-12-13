@@ -157,7 +157,7 @@ export default function AdminDetailPage() {
       <PageHeading
         crumbs={crumbs}
         title="Detail Lowongan"
-        subtitle="Periksa isi lowongan sebelum memberi keputusan. Data hanya dapat diubah oleh Merchant."
+        subtitle="Periksa isi lowongan sebelum memberi keputusan. Untuk mengubah data, gunakan Edit di Manajemen Lowongan."
         actions={
           <button type="button" className="btn btn--danger-text" onClick={() => setDialog('delete')}>
             <TrashIcon size={18} />
