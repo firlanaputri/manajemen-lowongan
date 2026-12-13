@@ -7,7 +7,7 @@ import { useNavigate } from 'react-router';
 import { api } from '../lib/api.js';
 import { formatDateTime } from '../lib/format.js';
 import Modal from './Modal.jsx';
-import { AlertIcon, BellIcon, CheckCircleIcon, ClockIcon, XCircleIcon } from './Icons.jsx';
+import { AlertIcon, BellIcon, CheckCircleIcon, ClockIcon, PencilIcon, XCircleIcon } from './Icons.jsx';
 
 const POLL_MS = 15000;
 const seenKey = (userId) => `ml.notifSeen.${userId}`;
@@ -15,6 +15,7 @@ const seenKey = (userId) => `ml.notifSeen.${userId}`;
 function toneOf(n) {
   if (/ditolak|dihapus/i.test(n.judul)) return { tone: 'ditolak', Icon: XCircleIcon };
   if (/kadaluarsa/i.test(n.judul)) return { tone: 'kadaluarsa', Icon: ClockIcon };
+  if (/oleh Super Admin/i.test(n.judul)) return { tone: 'need_approval', Icon: PencilIcon };
   return { tone: 'aktif', Icon: CheckCircleIcon };
 }
 

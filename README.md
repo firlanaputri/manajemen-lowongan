@@ -73,7 +73,9 @@ Contoh request ada di `requests.http` (bisa dijalankan dengan ekstensi REST Clie
 ## User dummy
 
 Tidak ada autentikasi maupun session. User aktif langsung diambil dari database sesuai portal:
-`/portal/merchant/*` memakai user `MERCHANT` pertama (id terkecil), `/portal/admin/*` memakai user `SUPER_ADMIN` pertama.
+`/portal/admin/*` memakai user `SUPER_ADMIN` pertama. `/portal/merchant/*` memakai Merchant yang dipilih lewat
+header `x-merchant-id` (dropdown **Masuk sebagai** di header Portal Merchant, disimpan di localStorage);
+tanpa header atau jika id-nya bukan Merchant, dipakai user `MERCHANT` pertama (id terkecil).
 
 | id | Peran | Perusahaan |
 |----|-------|------------|
@@ -130,7 +132,8 @@ Sesuai Langkah 14, task service tidak diekspos sebagai endpoint sendiri. Fronten
 | Method | Path | Peran | Use case |
 |---|---|---|---|
 | GET | /lowongan, /lowongan/:id | Publik | View Lowongan (hanya status Aktif) |
-| GET | /merchant/me, /admin/me | Merchant / Super Admin | User aktif (diambil dari database) |
+| GET | /merchants | Publik | Daftar Merchant untuk dropdown "Masuk sebagai" |
+| GET | /merchant/me, /admin/me | Merchant / Super Admin | User aktif (diambil dari database; Merchant dari header `x-merchant-id`) |
 | GET | /merchant/lowongan | Merchant | Daftar Lowongan milik sendiri |
 | POST | /merchant/lowongan | Merchant | Add Lowongan (Submit) |
 | PUT | /merchant/lowongan/:id | Merchant | Edit Lowongan, otomatis diajukan ulang |
@@ -153,6 +156,7 @@ Sesuai Langkah 14, task service tidak diekspos sebagai endpoint sendiri. Fronten
 - Add Lowongan menyimpan lowongan berstatus `PENDING_APPROVAL` dan approval `NEED_APPROVAL`. Nama perusahaan diambil dari akun Merchant.
 - Approve memeriksa deadline. Jika sudah lewat, lowongan dan approval jadi `KADALUARSA`, Merchant dinotifikasi, dan API membalas 422. Jika belum, approval `DISETUJUI` dan lowongan `AKTIF`.
 - Reject wajib alasan; lowongan dan approval jadi `DITOLAK`, Merchant dinotifikasi.
+- Lowongan yang ditambah, diubah, atau dihapus Super Admin memicu notifikasi ke Merchant pemiliknya.
 - Edit Lowongan mengubah status kembali ke `PENDING_APPROVAL` dan membuat baris approval baru (kecuali masih ada yang menunggu).
 - Job harian (default 00:05 WIB, atur lewat `EXPIRE_CRON`) menandai lowongan Pending/Aktif yang lewat batas waktu sebagai `KADALUARSA` dan mengirim notifikasi.
 - Notifikasi disimpan di tabel `notifikasi`. Tanpa `SMTP_HOST`, email hanya dicetak ke console.
@@ -187,12 +191,25 @@ dideploy dalam **satu project Vercel**. Database memakai PostgreSQL di Supabase.
    | `DIRECT_URL` | alamat langsung (5432) dari Supabase |
    | `CRON_SECRET` | string acak bebas |
    | `TZ_APP` | `Asia/Jakarta` |
-4. Klik **Deploy**. Setiap build menjalankan `prisma migrate deploy` lebih dulu.
+   | `SITE_PASSWORD` | password situs (opsional, disarankan; lihat catatan) |
+   | `SITE_USER` | username situs (opsional, default `admin`) |
+
+   Isi variabel di atas untuk environment **Production** saja. Deploy **Preview** sengaja
+   tidak diberi `DATABASE_URL`, supaya branch yang belum di-merge tidak bisa mengubah data
+   production; build preview melewati migrasi dan hanya menampilkan frontend.
+4. Klik **Deploy**. Setiap build production menjalankan `prisma migrate deploy` lebih dulu.
 
 Catatan:
 - Cek kadaluarsa harian dijalankan **Vercel Cron** (`vercel.json`, 17:05 UTC = 00:05 WIB)
   lewat `GET /api/cron/expire`; `node-cron` hanya dipakai saat jalan lokal.
 - Antar-service memanggil lewat domain production Vercel (`VERCEL_PROJECT_PRODUCTION_URL`).
   Isi `SERVICE_BASE_URL` bila memakai domain lain.
-- Aplikasi **tidak punya login**: siapa pun yang tahu URL-nya bisa bertindak sebagai
-  Merchant maupun Super Admin.
+- Aplikasi **tidak punya login per user**. Jika `SITE_PASSWORD` diisi, `middleware.js`
+  (Vercel Routing Middleware) mengunci seluruh situs dengan HTTP Basic Auth: browser meminta
+  username dan password sekali. `/api/cron/*` dikecualikan (sudah dilindungi `CRON_SECRET`),
+  dan panggilan antar-service otomatis membawa kredensial yang sama. Tanpa `SITE_PASSWORD`
+  (misalnya saat lokal) situs terbuka. Siapa pun yang tahu password tetap bisa bertindak
+  sebagai Merchant mana pun maupun Super Admin.
+- Semua tabel memakai **Row Level Security** tanpa policy (migrasi `aktifkan_rls`), sehingga
+  Data API Supabase (kunci `anon`) tidak bisa membaca/menulis data. Backend tetap bisa karena
+  Prisma terhubung sebagai pemilik tabel.

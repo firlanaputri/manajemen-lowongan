@@ -4,6 +4,15 @@
 import { config } from '../config.js';
 import { AppError } from './errors.js';
 
+// Jika situs diproteksi password (SITE_PASSWORD, lihat middleware.js), panggilan antar
+// service ke URL publik juga harus membawa kredensial Basic Auth yang sama.
+function authHeader() {
+  const pass = process.env.SITE_PASSWORD;
+  if (!pass) return {};
+  const user = process.env.SITE_USER || 'admin';
+  return { Authorization: `Basic ${Buffer.from(`${user}:${pass}`).toString('base64')}` };
+}
+
 export async function callService(method, path, { body, query } = {}) {
   const url = new URL(`/api/v1${path}`, config.serviceBaseUrl);
   for (const [k, v] of Object.entries(query ?? {})) {
@@ -12,7 +21,7 @@ export async function callService(method, path, { body, query } = {}) {
 
   const res = await fetch(url, {
     method,
-    headers: body ? { 'Content-Type': 'application/json' } : undefined,
+    headers: { ...authHeader(), ...(body ? { 'Content-Type': 'application/json' } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   });
 

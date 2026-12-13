@@ -16,6 +16,21 @@
     {
       "key": "approvalId",
       "value": "1"
+    },
+    {
+      "key": "merchantId",
+      "value": "1",
+      "description": "Merchant aktif untuk folder Portal · Merchant (header x-merchant-id). 1 = PT Maju Jaya, 2 = CV Sinar Teknologi"
+    },
+    {
+      "key": "siteUser",
+      "value": "admin",
+      "description": "Username situs (SITE_USER). Hanya dipakai jika SITE_PASSWORD di-set di server"
+    },
+    {
+      "key": "sitePassword",
+      "value": "",
+      "description": "Isi dengan SITE_PASSWORD saat memanggil deploy Vercel. Kosongkan untuk lokal"
     }
   ],
   "item": [
@@ -42,7 +57,13 @@
           "name": "User aktif (Merchant)",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "x-merchant-id",
+                "value": "{{merchantId}}",
+                "description": "Merchant aktif (dropdown Masuk sebagai)"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/portal/merchant/me",
               "host": [
@@ -60,7 +81,13 @@
           "name": "Daftar Lowongan saya",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "x-merchant-id",
+                "value": "{{merchantId}}",
+                "description": "Merchant aktif (dropdown Masuk sebagai)"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/portal/merchant/lowongan",
               "host": [
@@ -78,7 +105,13 @@
           "name": "Detail Lowongan",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "x-merchant-id",
+                "value": "{{merchantId}}",
+                "description": "Merchant aktif (dropdown Masuk sebagai)"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/portal/merchant/lowongan/{{lowonganId}}",
               "host": [
@@ -101,6 +134,11 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "x-merchant-id",
+                "value": "{{merchantId}}",
+                "description": "Merchant aktif (dropdown Masuk sebagai)"
               }
             ],
             "url": {
@@ -133,6 +171,11 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "x-merchant-id",
+                "value": "{{merchantId}}",
+                "description": "Merchant aktif (dropdown Masuk sebagai)"
               }
             ],
             "url": {
@@ -165,6 +208,11 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "x-merchant-id",
+                "value": "{{merchantId}}",
+                "description": "Merchant aktif (dropdown Masuk sebagai)"
               }
             ],
             "url": {
@@ -194,7 +242,13 @@
           "name": "Delete Lowongan",
           "request": {
             "method": "DELETE",
-            "header": [],
+            "header": [
+              {
+                "key": "x-merchant-id",
+                "value": "{{merchantId}}",
+                "description": "Merchant aktif (dropdown Masuk sebagai)"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/portal/merchant/lowongan/{{lowonganId}}",
               "host": [
@@ -213,7 +267,13 @@
           "name": "Notifikasi",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "x-merchant-id",
+                "value": "{{merchantId}}",
+                "description": "Merchant aktif (dropdown Masuk sebagai)"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/portal/merchant/notifikasi",
               "host": [
@@ -560,6 +620,23 @@
                 "portal",
                 "lowongan",
                 "{{lowonganId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Daftar Merchant (pilihan Masuk sebagai)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/portal/merchants",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portal",
+                "merchants"
               ]
             }
           }
@@ -961,5 +1038,20 @@
         }
       ]
     }
-  ]
+  ],
+  "auth": {
+    "type": "basic",
+    "basic": [
+      {
+        "key": "username",
+        "value": "{{siteUser}}",
+        "type": "string"
+      },
+      {
+        "key": "password",
+        "value": "{{sitePassword}}",
+        "type": "string"
+      }
+    ]
+  }
 }

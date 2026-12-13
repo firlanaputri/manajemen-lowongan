@@ -25,6 +25,11 @@ portalRouter.get('/lowongan/:id', async (req, res) => {
   res.json(publik);
 });
 
+// Daftar Merchant untuk pilihan "Masuk sebagai" di Portal Merchant (tanpa autentikasi)
+portalRouter.get('/merchants', async (_req, res) => {
+  res.json(await listMerchants());
+});
+
 // ---------- Merchant ----------
 const merchant = Router();
 merchant.use(currentUser('MERCHANT'));
@@ -97,7 +102,7 @@ admin.post('/lowongan', async (req, res) => {
   if (!merchantUser || merchantUser.role !== 'MERCHANT') {
     throw badRequest('Nama Perusahaan wajib dipilih', { merchant_id: 'Nama Perusahaan wajib dipilih' });
   }
-  res.status(201).json(await publikasiLowongan.submit(merchantUser, fields));
+  res.status(201).json(await publikasiLowongan.submit(merchantUser, fields, req.user));
 });
 // Edit oleh Super Admin: diajukan ulang untuk approval, pemilik (Merchant) tidak berubah
 admin.put('/lowongan/:id', async (req, res) => {

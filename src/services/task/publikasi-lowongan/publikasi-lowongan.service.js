@@ -49,8 +49,8 @@ function assertOwner(user, lowongan) {
 }
 
 export const publikasiLowongan = {
-  // Sub-proses A: Add Lowongan
-  async submit(merchant, fields) {
+  // Sub-proses A: Add Lowongan. actor = user yang melakukan (Merchant sendiri atau Super Admin)
+  async submit(merchant, fields, actor = merchant) {
     const { data } = await verifyLowonganClient.verifyFields(fields);
     const lowongan = await lowonganClient.add({
       ...data,
@@ -58,6 +58,14 @@ export const publikasiLowongan = {
       companyName: merchant.nama_perusahaan,
     });
     const approval = await approvalLowonganClient.add(lowongan.id);
+    // Ditambahkan Super Admin atas nama Merchant: Merchant diberi tahu
+    if (actor.role === 'SUPER_ADMIN') {
+      await notifyMerchant(
+        lowongan,
+        `Lowongan ${lowongan.nama_lowongan} ditambahkan oleh Super Admin`,
+        'Super Admin menambahkan lowongan atas nama perusahaan Anda. Status: Pending Approval.',
+      );
+    }
     return { message: 'Data Lowongan Berhasil Disimpan', lowongan, approval };
   },
 
@@ -74,6 +82,14 @@ export const publikasiLowongan = {
     // Buat approval baru, kecuali masih ada yang menunggu keputusan
     const pending = current.approvals.find((a) => a.status === 'NEED_APPROVAL');
     const approval = pending ?? (await approvalLowonganClient.add(lowonganId));
+    // Diubah Super Admin: Merchant pemilik diberi tahu
+    if (merchant.role === 'SUPER_ADMIN') {
+      await notifyMerchant(
+        lowongan,
+        `Lowongan ${lowongan.nama_lowongan} diubah oleh Super Admin`,
+        'Super Admin mengubah data lowongan ini. Lowongan diajukan ulang dan berstatus Pending Approval.',
+      );
+    }
     return { message: 'Lowongan berhasil diperbarui dan diajukan ulang', lowongan, approval };
   },
 

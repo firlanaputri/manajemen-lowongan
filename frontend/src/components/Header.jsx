@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { BriefcaseIcon, MenuIcon } from './Icons.jsx';
+import MerchantPicker from './MerchantPicker.jsx';
 import NotificationBell from './NotificationBell.jsx';
 import UserSwitcher from './UserSwitcher.jsx';
 
@@ -30,6 +31,7 @@ export default function Header({ user, menuOpen, onMenuToggle }) {
           </span>
         </Link>
         <div className="header__right">
+          {!isAdmin && <MerchantPicker user={user} />}
           {!isAdmin && <NotificationBell key={user.id} user={user} />}
           <UserSwitcher user={user} />
         </div>

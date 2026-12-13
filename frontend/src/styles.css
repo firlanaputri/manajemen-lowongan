@@ -99,6 +99,15 @@ button { font-family: inherit; }
 .tone--need_approval { background: var(--primary-soft); color: #1e40af; }
 
 /* User switcher */
+/* Dropdown "Masuk sebagai" (Portal Merchant) */
+.merchant-picker { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.merchant-picker__label { font-size: 11px; font-weight: 600; color: var(--navy-muted); }
+.merchant-picker__field { position: relative; display: flex; align-items: center; }
+.merchant-picker select { appearance: none; max-width: 220px; min-height: 34px; padding: 0 30px 0 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.08); color: #fff; font: inherit; font-size: 13px; font-weight: 600; text-overflow: ellipsis; cursor: pointer; }
+.merchant-picker select:hover { background: rgba(255,255,255,.14); }
+.merchant-picker select:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.merchant-picker option { color: var(--text); background: #fff; }
+.merchant-picker svg { position: absolute; right: 9px; pointer-events: none; }
 .switcher { position: relative; }
 .switcher__btn { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 3px 10px 3px 3px; border-radius: 12px; border: 1px solid transparent; background: transparent; color: #fff; text-align: left; }
 .switcher__who { display: flex; flex-direction: column; gap: 2px; line-height: 1.2; min-width: 0; }
@@ -319,6 +328,8 @@ select.input { appearance: none; padding-right: 44px; background-image: url("dat
   .main { padding-top: 24px; }
   .page-heading h1 { font-size: 24px; }
   .switcher__who { display: none; }
+  .merchant-picker__label { display: none; }
+  .merchant-picker select { max-width: 130px; }
   .brand__sub { display: none; }
   .dl-item--wide { grid-column: auto; }
   .detail__section, .card__footer, .history { padding-left: 20px; padding-right: 20px; }
