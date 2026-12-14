@@ -70,6 +70,12 @@ Buka http://localhost:5173 (langsung masuk ke portal Merchant; Panel Admin di `/
 
 Contoh request ada di `requests.http` (bisa dijalankan dengan ekstensi REST Client di VS Code, atau disalin ke Postman).
 
+Koleksi Postman ada di folder `postman/`:
+- `Manajemen-Lowongan.postman_collection.json`: untuk server lokal (`http://localhost:3000`).
+- `Manajemen-Lowongan.production.postman_collection.json`: untuk https://manajemen-lowongan.vercel.app.
+  Isi variabel koleksi `sitePassword` dengan `SITE_PASSWORD` sebelum mengirim request. Hati-hati,
+  request Add/Edit/Delete/Approve/Reject mengubah data production.
+
 ## User dummy
 
 Tidak ada autentikasi maupun session. User aktif langsung diambil dari database sesuai portal:

@@ -1,0 +1,1078 @@
+{
+  "info": {
+    "name": "Manajemen Lowongan (Production)",
+    "description": "Koleksi untuk deploy production di https://manajemen-lowongan.vercel.app. Seluruh situs dikunci HTTP Basic Auth: isi variabel sitePassword (tab Variables koleksi) dengan SITE_PASSWORD dari Vercel; username default admin. Semua request mewarisi Auth dari koleksi.\n\nPERHATIAN: request di sini mengubah data production (Add/Edit/Delete/Approve/Reject). Gunakan lowonganId dan approvalId milik data uji, dan hapus data uji setelah selesai.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://manajemen-lowongan.vercel.app",
+      "description": "Domain production Vercel"
+    },
+    {
+      "key": "lowonganId",
+      "value": "1"
+    },
+    {
+      "key": "approvalId",
+      "value": "1"
+    },
+    {
+      "key": "merchantId",
+      "value": "1",
+      "description": "Merchant aktif untuk folder Portal · Merchant (header x-merchant-id). 1 = PT Maju Jaya, 2 = CV Sinar Teknologi"
+    },
+    {
+      "key": "siteUser",
+      "value": "admin",
+      "description": "Username situs (SITE_USER), default admin"
+    },
+    {
+      "key": "sitePassword",
+      "value": "",
+      "description": "Isi dengan SITE_PASSWORD (jangan di-commit ke git)"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Cek kunci password (harus 401)",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        },
+        "description": "Tanpa kredensial. Jika SITE_PASSWORD aktif, balasan harus 401."
+      }
+    },
+    {
+      "name": "Portal · Merchant",
+      "item": [
+        {
+          "name": "User aktif (Merchant)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-merchant-id",
+                "value": "{{merchantId}}",
+                "description": "Merchant aktif (dropdown Masuk sebagai)"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/portal/merchant/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portal",
+                "merchant",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Daftar Lowongan saya",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-merchant-id",
+                "value": "{{merchantId}}",
+                "description": "Merchant aktif (dropdown Masuk sebagai)"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/portal/merchant/lowongan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portal",
+                "merchant",
+                "lowongan"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Detail Lowongan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-merchant-id",
+                "value": "{{merchantId}}",
+                "description": "Merchant aktif (dropdown Masuk sebagai)"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/portal/merchant/lowongan/{{lowonganId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portal",
+                "merchant",
+                "lowongan",
+                "{{lowonganId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add Lowongan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-merchant-id",
+                "value": "{{merchantId}}",
+                "description": "Merchant aktif (dropdown Masuk sebagai)"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/portal/merchant/lowongan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portal",
+                "merchant",
+                "lowongan"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_lowongan\": \"QA Engineer\",\n  \"jumlah_lowongan\": 1,\n  \"industri_lowongan\": \"Teknologi Informasi\",\n  \"batas_waktu\": \"2027-03-31\",\n  \"gaji_minimum\": 6000000,\n  \"gaji_maksimum\": 9000000,\n  \"jenis_pekerjaan\": \"Full Time\",\n  \"sistem_kerja\": \"WFO\",\n  \"lokasi\": \"Surabaya\",\n  \"deskripsi_lowongan\": \"Menguji aplikasi web secara manual dan otomatis.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Lowongan, field wajib kosong (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-merchant-id",
+                "value": "{{merchantId}}",
+                "description": "Merchant aktif (dropdown Masuk sebagai)"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/portal/merchant/lowongan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portal",
+                "merchant",
+                "lowongan"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_lowongan\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Edit Lowongan (diajukan ulang)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-merchant-id",
+                "value": "{{merchantId}}",
+                "description": "Merchant aktif (dropdown Masuk sebagai)"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/portal/merchant/lowongan/{{lowonganId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portal",
+                "merchant",
+                "lowongan",
+                "{{lowonganId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"batas_waktu\": \"2027-04-30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete Lowongan",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "x-merchant-id",
+                "value": "{{merchantId}}",
+                "description": "Merchant aktif (dropdown Masuk sebagai)"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/portal/merchant/lowongan/{{lowonganId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portal",
+                "merchant",
+                "lowongan",
+                "{{lowonganId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Notifikasi",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-merchant-id",
+                "value": "{{merchantId}}",
+                "description": "Merchant aktif (dropdown Masuk sebagai)"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/portal/merchant/notifikasi",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portal",
+                "merchant",
+                "notifikasi"
+              ]
+            }
+          }
+        }
+      ],
+      "description": "Dipakai frontend Merchant. Lewat task service Publikasi Lowongan."
+    },
+    {
+      "name": "Portal · Super Admin",
+      "item": [
+        {
+          "name": "User aktif (Super Admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/portal/admin/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portal",
+                "admin",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Daftar Merchant (pilihan Nama Perusahaan)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/portal/admin/merchants",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portal",
+                "admin",
+                "merchants"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Manajemen Lowongan: daftar semua lowongan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/portal/admin/lowongan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portal",
+                "admin",
+                "lowongan"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Manajemen Lowongan: detail lowongan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/portal/admin/lowongan/{{lowonganId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portal",
+                "admin",
+                "lowongan",
+                "{{lowonganId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Manajemen Lowongan: tambah atas nama Merchant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/portal/admin/lowongan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portal",
+                "admin",
+                "lowongan"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"merchantId\": 2,\n  \"nama_lowongan\": \"Quality Control Staff\",\n  \"jumlah_lowongan\": 2,\n  \"industri_lowongan\": \"Manufaktur\",\n  \"batas_waktu\": \"2027-03-31\",\n  \"gaji_minimum\": 5000000,\n  \"gaji_maksimum\": 7000000,\n  \"jenis_pekerjaan\": \"Full Time\",\n  \"sistem_kerja\": \"WFO\",\n  \"lokasi\": \"Surabaya\",\n  \"deskripsi_lowongan\": \"Memeriksa kualitas produk sesuai standar.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Manajemen Lowongan: edit (diajukan ulang)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/portal/admin/lowongan/{{lowonganId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portal",
+                "admin",
+                "lowongan",
+                "{{lowonganId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_lowongan\": \"Backend Developer (Node.js) - Senior\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Daftar Approval (Need Approval + Kadaluarsa)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/portal/admin/approval-lowongan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portal",
+                "admin",
+                "approval-lowongan"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Daftar Approval per status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/portal/admin/approval-lowongan?status=disetujui,ditolak",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portal",
+                "admin",
+                "approval-lowongan"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "disetujui,ditolak"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Detail Approval",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/portal/admin/approval-lowongan/{{approvalId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portal",
+                "admin",
+                "approval-lowongan",
+                "{{approvalId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Approve",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/portal/admin/approval-lowongan/{{approvalId}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portal",
+                "admin",
+                "approval-lowongan",
+                "{{approvalId}}",
+                "approve"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reject",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/portal/admin/approval-lowongan/{{approvalId}}/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portal",
+                "admin",
+                "approval-lowongan",
+                "{{approvalId}}",
+                "reject"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alasanPenolakan\": \"Deskripsi pekerjaan kurang jelas\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete Lowongan",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/portal/admin/lowongan/{{lowonganId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portal",
+                "admin",
+                "lowongan",
+                "{{lowonganId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Jalankan cek Kadaluarsa sekarang",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/portal/admin/jobs/expire",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portal",
+                "admin",
+                "jobs",
+                "expire"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Portal · Publik (Job Seeker)",
+      "item": [
+        {
+          "name": "View Lowongan Aktif",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/portal/lowongan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portal",
+                "lowongan"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Detail Lowongan Aktif",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/portal/lowongan/{{lowonganId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portal",
+                "lowongan",
+                "{{lowonganId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Daftar Merchant (pilihan Masuk sebagai)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/portal/merchants",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portal",
+                "merchants"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Service · Lowongan (entity)",
+      "item": [
+        {
+          "name": "Get List",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/lowongan?merchantId=1&status=aktif,pending_approval",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "lowongan"
+              ],
+              "query": [
+                {
+                  "key": "merchantId",
+                  "value": "1"
+                },
+                {
+                  "key": "status",
+                  "value": "aktif,pending_approval"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/lowongan/{{lowonganId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "lowongan",
+                "{{lowonganId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/lowongan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "lowongan"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"merchantId\": 1,\n  \"companyName\": \"PT Maju Jaya\",\n  \"nama_lowongan\": \"QA Engineer\",\n  \"jumlah_lowongan\": 1,\n  \"industri_lowongan\": \"Teknologi Informasi\",\n  \"batas_waktu\": \"2027-03-31\",\n  \"gaji_minimum\": 6000000,\n  \"gaji_maksimum\": 9000000,\n  \"jenis_pekerjaan\": \"Full Time\",\n  \"sistem_kerja\": \"WFO\",\n  \"lokasi\": \"Surabaya\",\n  \"deskripsi_lowongan\": \"Menguji aplikasi web secara manual dan otomatis.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/lowongan/{{lowonganId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "lowongan",
+                "{{lowonganId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lokasi\": \"Jakarta\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Status",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/lowongan/{{lowonganId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "lowongan",
+                "{{lowonganId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"aktif\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/lowongan/{{lowonganId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "lowongan",
+                "{{lowonganId}}"
+              ]
+            }
+          }
+        }
+      ],
+      "description": "Akses langsung ke entity service. Tidak memicu approval maupun notifikasi."
+    },
+    {
+      "name": "Service · ApprovalLowongan (entity)",
+      "item": [
+        {
+          "name": "Get List",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/approval-lowongan?status=need_approval,kadaluarsa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "approval-lowongan"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "need_approval,kadaluarsa"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/approval-lowongan/{{approvalId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "approval-lowongan",
+                "{{approvalId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add (untuk lowongan)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/lowongan/{{lowonganId}}/approval",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "lowongan",
+                "{{lowonganId}}",
+                "approval"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Status",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/approval-lowongan/{{approvalId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "approval-lowongan",
+                "{{approvalId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ditolak\",\n  \"adminId\": 3,\n  \"alasanPenolakan\": \"Deskripsi kurang lengkap\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Service · Verify Lowongan (microservice)",
+      "item": [
+        {
+          "name": "Verify Fields",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/lowongan-verifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "lowongan-verifications"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_lowongan\": \"QA Engineer\",\n  \"jumlah_lowongan\": 1,\n  \"industri_lowongan\": \"Teknologi Informasi\",\n  \"batas_waktu\": \"2027-03-31\",\n  \"gaji_minimum\": 6000000,\n  \"gaji_maksimum\": 9000000,\n  \"jenis_pekerjaan\": \"Full Time\",\n  \"sistem_kerja\": \"WFO\",\n  \"lokasi\": \"Surabaya\",\n  \"deskripsi_lowongan\": \"Menguji aplikasi web secara manual dan otomatis.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Verify Deadline",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/lowongan-verifications?batasWaktu=2026-01-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "lowongan-verifications"
+              ],
+              "query": [
+                {
+                  "key": "batasWaktu",
+                  "value": "2026-01-01"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Service · Notification (utility)",
+      "item": [
+        {
+          "name": "Send",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hr@majujaya.co.id\",\n  \"judul\": \"Tes notifikasi\",\n  \"isi\": \"Pesan percobaan dari Postman.\",\n  \"lowonganId\": {{lowonganId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List per email",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications?email=hr@majujaya.co.id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications"
+              ],
+              "query": [
+                {
+                  "key": "email",
+                  "value": "hr@majujaya.co.id"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "basic",
+    "basic": [
+      {
+        "key": "username",
+        "value": "{{siteUser}}",
+        "type": "string"
+      },
+      {
+        "key": "password",
+        "value": "{{sitePassword}}",
+        "type": "string"
+      }
+    ]
+  }
+}

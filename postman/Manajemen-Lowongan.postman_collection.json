@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Manajemen Lowongan",
-    "description": "Backend Manajemen Lowongan (Express). Tanpa autentikasi: portal Merchant memakai user MERCHANT pertama di database, portal Admin memakai user SUPER_ADMIN pertama. Ubah variabel baseUrl, lowonganId, dan approvalId di tab Variables koleksi.",
+    "description": "Backend Manajemen Lowongan (Express), untuk server lokal. Tanpa login per user: portal Admin memakai user SUPER_ADMIN pertama; portal Merchant memakai Merchant dari header x-merchant-id (variabel merchantId), atau Merchant pertama. Ubah variabel baseUrl, merchantId, lowonganId, dan approvalId di tab Variables koleksi. Untuk production gunakan Manajemen-Lowongan.production.postman_collection.json.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
