@@ -11,11 +11,13 @@
     },
     {
       "key": "lowonganId",
-      "value": "1"
+      "value": "1",
+      "description": "Terisi otomatis setelah Add Lowongan / tambah atas nama Merchant berhasil"
     },
     {
       "key": "approvalId",
-      "value": "1"
+      "value": "1",
+      "description": "Terisi otomatis setelah Add Lowongan / tambah atas nama Merchant berhasil"
     },
     {
       "key": "merchantId",
@@ -161,7 +163,23 @@
                 }
               }
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Simpan id lowongan baru agar request Edit/Delete memakai lowongan ini, bukan data asli",
+                  "if (pm.response.code === 201) {",
+                  "  const { lowongan, approval } = pm.response.json();",
+                  "  pm.collectionVariables.set('lowonganId', lowongan.id);",
+                  "  pm.collectionVariables.set('approvalId', approval.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Add Lowongan, field wajib kosong (400)",
@@ -229,13 +247,14 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"batas_waktu\": \"2027-04-30\"\n}",
+              "raw": "{\n  \"nama_lowongan\": \"QA Engineer\",\n  \"jumlah_lowongan\": 2,\n  \"industri_lowongan\": \"Teknologi Informasi\",\n  \"batas_waktu\": \"2027-04-30\",\n  \"gaji_minimum\": 6500000,\n  \"gaji_maksimum\": 9500000,\n  \"jenis_pekerjaan\": \"Full Time\",\n  \"sistem_kerja\": \"Hybrid\",\n  \"lokasi\": \"Surabaya\",\n  \"deskripsi_lowongan\": \"Menguji aplikasi web secara manual dan otomatis. Kualifikasi: S1 Informatika, pengalaman 1 tahun.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Body berisi semua field yang bisa diubah (sama seperti form Edit). Boleh juga mengirim sebagian field saja: field yang tidak dikirim tetap memakai nilai lama. Setiap edit mengubah status kembali ke Pending Approval. Target: {{lowonganId}}, otomatis terisi setelah menjalankan request Add. Lowongan harus milik Merchant {{merchantId}}; jika bukan, 403."
           }
         },
         {
@@ -260,7 +279,8 @@
                 "lowongan",
                 "{{lowonganId}}"
               ]
-            }
+            },
+            "description": "Tanpa body. Menghapus lowongan {{lowonganId}} beserta approval-nya. Hanya lowongan milik Merchant {{merchantId}} (selain itu 403); lowongan yang sudah dihapus 404. Jalankan Add Lowongan dulu agar yang terhapus adalah lowongan uji."
           }
         },
         {
@@ -396,7 +416,23 @@
                 }
               }
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Simpan id lowongan baru agar request Edit/Delete memakai lowongan ini, bukan data asli",
+                  "if (pm.response.code === 201) {",
+                  "  const { lowongan, approval } = pm.response.json();",
+                  "  pm.collectionVariables.set('lowonganId', lowongan.id);",
+                  "  pm.collectionVariables.set('approvalId', approval.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Manajemen Lowongan: edit (diajukan ulang)",
@@ -422,13 +458,14 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nama_lowongan\": \"Backend Developer (Node.js) - Senior\"\n}",
+              "raw": "{\n  \"nama_lowongan\": \"Quality Control Supervisor\",\n  \"jumlah_lowongan\": 1,\n  \"industri_lowongan\": \"Manufaktur\",\n  \"batas_waktu\": \"2027-04-30\",\n  \"gaji_minimum\": 7000000,\n  \"gaji_maksimum\": 9000000,\n  \"jenis_pekerjaan\": \"Full Time\",\n  \"sistem_kerja\": \"WFO\",\n  \"lokasi\": \"Surabaya\",\n  \"deskripsi_lowongan\": \"Memimpin tim QC dan memastikan produk sesuai standar.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Body berisi semua field yang bisa diubah (sama seperti form Edit). Boleh juga mengirim sebagian field saja: field yang tidak dikirim tetap memakai nilai lama. Setiap edit mengubah status kembali ke Pending Approval. Target: {{lowonganId}}, otomatis terisi setelah menjalankan request Add. Pemilik (Merchant) tidak bisa diubah; merchantId di body diabaikan. Merchant pemilik menerima notifikasi."
           }
         },
         {
@@ -562,7 +599,8 @@
                 "lowongan",
                 "{{lowonganId}}"
               ]
-            }
+            },
+            "description": "Tanpa body. Super Admin bisa menghapus lowongan Merchant mana pun; Merchant pemilik menerima notifikasi. Jalankan 'Manajemen Lowongan: tambah atas nama Merchant' dulu agar yang terhapus adalah lowongan uji."
           }
         },
         {
@@ -808,7 +846,8 @@
                 "lowongan",
                 "{{lowonganId}}"
               ]
-            }
+            },
+            "description": "Tanpa body. Entity service langsung (balasan 204, tanpa notifikasi dan tanpa cek pemilik)."
           }
         }
       ],
