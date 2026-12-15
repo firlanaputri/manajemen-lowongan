@@ -6,40 +6,22 @@ Stack: Express 5, PostgreSQL, Prisma 6, Zod 4, node-cron, nodemailer.
 
 ## Cara menjalankan
 
-Kebutuhan: Node.js 20+, dan PostgreSQL (lewat Docker atau terinstal langsung).
+Kebutuhan: Node.js 20+ dan PostgreSQL yang terinstal di komputer.
 
-### 1. Siapkan database (pilih salah satu)
+### 1. Siapkan database
 
-**Opsi A, pakai Docker (paling mudah)**
+Buat database kosong, misalnya `createdb -U postgres manajemen_lowongan` atau lewat pgAdmin, lalu sesuaikan
+user, password, dan port di `DATABASE_URL` serta `DIRECT_URL` pada `.env`.
 
-```bash
-docker compose up -d
-```
-
-Ini menjalankan PostgreSQL 16 di `localhost:5432` dengan user `postgres`, password `postgres`, dan database `manajemen_lowongan`. Cocok dengan `DATABASE_URL` default di `.env.example`. Data tersimpan di volume `pgdata`, jadi tidak hilang saat container dimatikan.
-
-**Opsi B, PostgreSQL yang sudah terinstal**
-
-Buat database kosong, misalnya `createdb -U postgres manajemen_lowongan` atau lewat pgAdmin, lalu sesuaikan user dan password di `DATABASE_URL` pada `.env`.
-
-### 2. Buat tabel dan isi data dummy
+### 2. Buat tabel, isi data dummy, dan jalankan backend
 
 ```bash
 npm install
-cp .env.example .env        # sesuaikan DATABASE_URL bila perlu
+cp .env.example .env        # sesuaikan DATABASE_URL dan DIRECT_URL
 npm run db:migrate          # buat tabel dari prisma/migrations
 npm run db:seed             # isi user dummy + contoh lowongan
 npm run dev                 # http://localhost:3000
 ```
-
-Alternatif tanpa Prisma CLI: import file SQL di folder `database/` lewat pgAdmin (Query Tool) atau psql, berurutan:
-
-```bash
-psql -U postgres -d manajemen_lowongan -f database/schema.sql
-psql -U postgres -d manajemen_lowongan -f database/seed.sql
-```
-
-Jangan campur keduanya: kalau tabel dibuat dari `schema.sql`, jangan jalankan `npm run db:migrate` di database yang sama. `database/seed.sql` boleh dijalankan ulang kapan saja untuk mengembalikan data dummy, begitu juga `npm run db:seed`.
 
 Perintah lain: `npm run db:reset` (hapus semua tabel, migrate ulang, lalu seed), `npm run db:studio` (lihat isi tabel di browser).
 
@@ -68,7 +50,7 @@ Dari folder induk bisa juga: `npm run web:install` sekali, lalu `npm run web`.
 
 Buka http://localhost:5173 (langsung masuk ke portal Merchant; Panel Admin di `/admin`), lalu coba alurnya. Frontend memanggil backend lewat proxy Vite (`/portal` diteruskan ke `http://localhost:3000`), jadi backend tidak perlu CORS. Detail ada di [`frontend/README.md`](frontend/README.md).
 
-Contoh request ada di `requests.http` (bisa dijalankan dengan ekstensi REST Client di VS Code, atau disalin ke Postman).
+### Uji API dengan Postman
 
 Koleksi Postman ada di folder `postman/`:
 - `Manajemen-Lowongan.postman_collection.json`: untuk server lokal (`http://localhost:3000`).
@@ -106,12 +88,13 @@ src/
   middleware/                    User aktif (dari database) dan error handler
 prisma/                          schema.prisma, migrations, dan seed.js
 frontend/                        Aplikasi React (Vite) untuk Merchant dan Super Admin
-database/                        schema.sql dan seed.sql untuk import manual
+api/index.js, middleware.js      Entry serverless dan proteksi password untuk Vercel
+postman/                         Koleksi Postman (lokal dan production)
 ```
 
 Setiap service punya `routes.js` (endpoint REST) dan `client.js` (pemanggil HTTP). Task service Publikasi Lowongan hanya memakai `client.js` sehingga semua komposisi terjadi lewat REST. Saat ini semua service jalan dalam satu proses; untuk memisah deploy cukup jalankan service di proses lain dan ganti `SERVICE_BASE_URL`.
 
-Sesuai Langkah 14, task service tidak diekspos sebagai endpoint sendiri. Frontend memanggil `/portal/...`, yang mengambil user aktif dari database lalu memanggil task service.
+Task service tidak diekspos sebagai endpoint sendiri. Frontend memanggil `/portal/...`, yang mengambil user aktif dari database lalu memanggil task service.
 
 ## Endpoint
 
@@ -179,31 +162,24 @@ Sesuai Langkah 14, task service tidak diekspos sebagai endpoint sendiri. Fronten
 Frontend (statis) dan backend (Express sebagai serverless function di `api/index.js`)
 dideploy dalam **satu project Vercel**. Database memakai PostgreSQL di Supabase.
 
-1. **Supabase**: buat project baru (region *Southeast Asia (Singapore)*). Buka
-   **Connect** → **ORMs** → **Prisma**, lalu salin dua alamat:
-   - `DATABASE_URL`: Transaction pooler, port **6543**, akhiri dengan `?pgbouncer=true&connection_limit=1`
-   - `DIRECT_URL`: koneksi langsung/Session pooler, port **5432**
-2. **Isi tabel + data contoh** (sekali saja, dari komputer lokal). Simpan dua alamat
-   di atas ke file `.env.supabase` (tidak ikut git), lalu:
-   ```bash
-   set -a; source .env.supabase; set +a
-   npx prisma migrate deploy && npm run db:seed
-   ```
-3. **Vercel**: *Add New → Project*, import repo ini dari GitHub. Pengaturan build
-   sudah ada di `vercel.json`. Isi **Environment Variables**:
+1. **Vercel**: import repo ini dari GitHub (*Add New → Project*). Pengaturan build sudah ada di
+   `vercel.json`. Push ke `main` otomatis men-deploy production.
+2. **Supabase**: pasang lewat **Vercel Marketplace** (tab *Storage* di project Vercel, region Singapore).
+   Integrasi ini otomatis membuat variabel `POSTGRES_*` dan `SUPABASE_*`.
+3. **Environment Variables** (khusus **Production**):
    | Nama | Nilai |
    |---|---|
-   | `DATABASE_URL` | alamat pooler (6543) dari Supabase |
-   | `DIRECT_URL` | alamat langsung (5432) dari Supabase |
+   | `DATABASE_URL` | nilai `POSTGRES_PRISMA_URL` + `&connection_limit=1` |
+   | `DIRECT_URL` | nilai `POSTGRES_URL_NON_POOLING` (untuk migrasi) |
    | `CRON_SECRET` | string acak bebas |
    | `TZ_APP` | `Asia/Jakarta` |
-   | `SITE_PASSWORD` | password situs (opsional, disarankan; lihat catatan) |
+   | `SITE_PASSWORD` | password situs (lihat catatan) |
    | `SITE_USER` | username situs (opsional, default `admin`) |
 
-   Isi variabel di atas untuk environment **Production** saja. Deploy **Preview** sengaja
-   tidak diberi `DATABASE_URL`, supaya branch yang belum di-merge tidak bisa mengubah data
-   production; build preview melewati migrasi dan hanya menampilkan frontend.
-4. Klik **Deploy**. Setiap build production menjalankan `prisma migrate deploy` lebih dulu.
+   Deploy **Preview** sengaja tidak diberi `DATABASE_URL`, supaya branch yang belum di-merge tidak
+   bisa mengubah data production; build preview melewati migrasi dan hanya menampilkan frontend.
+4. Setiap build production menjalankan `prisma migrate deploy` lebih dulu, jadi migrasi baru
+   otomatis diterapkan ke database Supabase.
 
 Catatan:
 - Cek kadaluarsa harian dijalankan **Vercel Cron** (`vercel.json`, 17:05 UTC = 00:05 WIB)
@@ -219,3 +195,13 @@ Catatan:
 - Semua tabel memakai **Row Level Security** tanpa policy (migrasi `aktifkan_rls`), sehingga
   Data API Supabase (kunci `anon`) tidak bisa membaca/menulis data. Backend tetap bisa karena
   Prisma terhubung sebagai pemilik tabel.
+
+## Alur kerja Git
+
+| Branch | Fungsi |
+|---|---|
+| `development` | Semua perubahan di-push ke sini lebih dulu dan diuji di lokal |
+| `main` | Versi rilis. Merge dari `development` (pilih *Create a merge commit*) memicu deploy production |
+
+Fitur besar boleh memakai satu branch fitur dari `development`; setelah di-merge kembali ke
+`development`, branch fitur dihapus.
