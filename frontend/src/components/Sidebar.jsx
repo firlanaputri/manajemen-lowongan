@@ -1,5 +1,6 @@
 // Sidebar navigasi. Merchant: Lowongan Saya. Super Admin: Manajemen Lowongan dan Approval Lowongan.
-// Desktop: hanya ikon, melebar menampilkan nama menu saat kursor diarahkan (atau saat fokus keyboard).
+// Desktop: hanya ikon, melebar menampilkan nama menu saat kursor diarahkan (atau saat fokus keyboard);
+// konten di sebelahnya ikut menyempit sehingga tidak ada yang tertutup.
 // Di layar kecil sidebar menjadi laci (drawer) yang dibuka lewat tombol menu di header.
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router';

@@ -195,9 +195,9 @@ button { font-family: inherit; }
 .table-scroll { overflow-x: auto; }
 .table { min-width: 920px; }
 .table--merchant .table__head, .table--merchant .table__row { grid-template-columns: 72px minmax(0, 1fr) 170px 190px 160px; }
-.table--admin .table__head, .table--admin .table__row { grid-template-columns: 72px minmax(0, 1fr) 180px 160px 170px 150px; }
-.table.table--lowongan-admin { min-width: 1080px; }
-.table--lowongan-admin .table__head, .table--lowongan-admin .table__row { grid-template-columns: 72px minmax(0, 1fr) 180px 150px 180px 160px; }
+.table--admin .table__head, .table--admin .table__row { grid-template-columns: 56px minmax(180px, 2fr) minmax(140px, 1fr) 130px 140px 140px; }
+.table.table--lowongan-admin { min-width: 940px; }
+.table--lowongan-admin .table__head, .table--lowongan-admin .table__row { grid-template-columns: 56px minmax(180px, 2fr) minmax(140px, 1fr) 130px 150px 150px; }
 .table__head, .table__row { display: grid; align-items: center; gap: 16px; padding: 0 24px; }
 .table__head { height: 48px; background: var(--surface-alt); border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
 .table__row { padding-top: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line-soft); }
@@ -301,10 +301,10 @@ select.input { appearance: none; padding-right: 44px; background-image: url("dat
 /* ---------- Layout + Sidebar ---------- */
 .layout { flex: 1; display: flex; align-items: stretch; }
 .layout__content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.sidebar { --sidebar-mini: 72px; flex: none; width: var(--sidebar-mini); position: sticky; top: var(--header-h); align-self: flex-start; height: calc(100vh - var(--header-h)); z-index: 20; }
-/* Panel melayang di atas konten saat melebar, sehingga konten tidak ikut bergeser */
-.sidebar__panel { position: absolute; inset: 0 auto 0 0; width: var(--sidebar-mini); overflow-x: hidden; overflow-y: auto; background: var(--surface); border-right: 1px solid var(--line); padding: 20px 12px; transition: width .2s ease, box-shadow .2s ease; }
-.sidebar:hover .sidebar__panel, .sidebar:has(:focus-visible) .sidebar__panel { width: var(--sidebar-w); box-shadow: 8px 0 24px rgba(15,23,42,.08); transition-delay: .06s; }
+.sidebar { --sidebar-mini: 72px; flex: none; width: var(--sidebar-mini); position: sticky; top: var(--header-h); align-self: flex-start; height: calc(100vh - var(--header-h)); transition: width .2s ease; }
+/* Sidebar melebar di dalam layout: konten ikut menyempit, tidak ada bagian yang tertutup */
+.sidebar:hover, .sidebar:has(:focus-visible) { width: var(--sidebar-w); transition-delay: .06s; }
+.sidebar__panel { height: 100%; overflow-x: hidden; overflow-y: auto; background: var(--surface); border-right: 1px solid var(--line); padding: 20px 12px; }
 .sidebar__top { display: flex; align-items: center; justify-content: space-between; min-height: 32px; padding: 0 0 8px; }
 .sidebar__label { padding: 4px 14px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
 .sidebar__close { display: none; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--text-3); align-items: center; justify-content: center; cursor: pointer; }
@@ -320,7 +320,7 @@ select.input { appearance: none; padding-right: 44px; background-image: url("dat
 .sidebar:hover .sidebar__text, .sidebar:hover .sidebar__label,
 .sidebar:has(:focus-visible) .sidebar__text, .sidebar:has(:focus-visible) .sidebar__label { opacity: 1; transition-delay: .1s; }
 @media (prefers-reduced-motion: reduce) {
-  .sidebar__panel, .sidebar__text, .sidebar__label { transition: none; }
+  .sidebar, .sidebar__text, .sidebar__label { transition: none; }
 }
 .sidebar-backdrop { display: none; }
 .header__menu-btn { display: none; }
@@ -328,7 +328,7 @@ select.input { appearance: none; padding-right: 44px; background-image: url("dat
 @media (max-width: 960px) {
   .header__menu-btn { display: flex; flex: none; }
   .sidebar { position: fixed; top: 0; left: 0; bottom: 0; z-index: 60; width: min(300px, 85vw); height: 100vh; transform: translateX(-100%); visibility: hidden; transition: transform .2s ease, visibility .2s; }
-  .sidebar__panel, .sidebar:hover .sidebar__panel, .sidebar:has(:focus-visible) .sidebar__panel { position: static; width: auto; height: 100%; box-shadow: none; transition: none; }
+  .sidebar:hover, .sidebar:has(:focus-visible) { width: min(300px, 85vw); }
   .sidebar__text, .sidebar__label { opacity: 1; }
   .sidebar.is-open { transform: none; visibility: visible; box-shadow: var(--shadow-pop); }
   .sidebar__close { display: flex; }
