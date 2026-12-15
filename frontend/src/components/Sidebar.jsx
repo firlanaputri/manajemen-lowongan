@@ -1,4 +1,5 @@
 // Sidebar navigasi. Merchant: Lowongan Saya. Super Admin: Manajemen Lowongan dan Approval Lowongan.
+// Desktop: hanya ikon, melebar menampilkan nama menu saat kursor diarahkan (atau saat fokus keyboard).
 // Di layar kecil sidebar menjadi laci (drawer) yang dibuka lewat tombol menu di header.
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router';
@@ -48,31 +49,33 @@ export default function Sidebar({ role, open, onClose }) {
     <>
       {open && <div className="sidebar-backdrop" onClick={onClose} aria-hidden="true" />}
       <aside id="sidebar" className={`sidebar${open ? ' is-open' : ''}`} aria-label="Menu utama">
-        <div className="sidebar__top">
-          <span className="sidebar__label">Menu</span>
-          <button type="button" className="sidebar__close" onClick={onClose} aria-label="Tutup menu">
-            <XIcon size={20} />
-          </button>
+        <div className="sidebar__panel">
+          <div className="sidebar__top">
+            <span className="sidebar__label">Menu</span>
+            <button type="button" className="sidebar__close" onClick={onClose} aria-label="Tutup menu">
+              <XIcon size={20} />
+            </button>
+          </div>
+          <nav>
+            <ul className="sidebar__list">
+              {MENU[role].map(({ to, label, Icon, match }) => {
+                const active = match(pathname);
+                return (
+                  <li key={to}>
+                    <Link
+                      to={to}
+                      className={`sidebar__link${active ? ' active' : ''}`}
+                      aria-current={active ? 'page' : undefined}
+                    >
+                      <Icon size={20} />
+                      <span className="sidebar__text">{label}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
         </div>
-        <nav>
-          <ul className="sidebar__list">
-            {MENU[role].map(({ to, label, Icon, match }) => {
-              const active = match(pathname);
-              return (
-                <li key={to}>
-                  <Link
-                    to={to}
-                    className={`sidebar__link${active ? ' active' : ''}`}
-                    aria-current={active ? 'page' : undefined}
-                  >
-                    <Icon size={20} />
-                    {label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
       </aside>
     </>
   );
